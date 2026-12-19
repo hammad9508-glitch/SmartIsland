@@ -201,6 +201,7 @@ object GitHubApiService {
     }
 
     private fun makeHttpGet(urlString: String): String {
+        check(NetworkGate.check(urlString)) { "Network access to this address is disabled in this build" }
         val url = URL(urlString)
         val connection = url.openConnection() as HttpURLConnection
         return try {

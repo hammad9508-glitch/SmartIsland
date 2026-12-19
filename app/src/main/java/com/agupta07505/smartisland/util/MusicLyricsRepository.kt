@@ -135,6 +135,7 @@ object MusicLyricsRepository {
     }
 
     private fun httpGet(address: String): HttpResult {
+        if (!NetworkGate.check(address)) return HttpResult.Error(transient = false)
         val conn = (URL(address).openConnection() as? HttpURLConnection)
             ?: return HttpResult.Error(transient = true)
         return try {

@@ -11,13 +11,14 @@ import android.app.Notification
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.service.notification.StatusBarNotification
+import com.agupta07505.smartisland.BuildConfig
 import com.agupta07505.smartisland.model.CallActionRole
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.TransferKind
 import com.agupta07505.smartisland.model.VoipCallDetector
 
 object NotificationFilter {
-    private const val OWN_PACKAGE = "com.agupta07505.smartisland"
+    private const val OWN_PACKAGE = BuildConfig.APPLICATION_ID
 
     private val SYSTEM_LEVEL_PACKAGES = setOf(
         "android",

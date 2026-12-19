@@ -40,7 +40,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.agupta07505.smartisland"
+        // Privacy fork: its own app id, so it never collides with the official app
+        applicationId = "com.agupta07505.smartisland.privatefork"
         minSdk = 26
         targetSdk = 36
         versionCode = 12
@@ -88,6 +89,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Privacy fork: sign every build with the same fixed key (from GitHub secrets),
+            // so each new APK installs over the previous one without losing settings.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         release {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")

@@ -375,6 +375,7 @@ class ConnectivityEventMonitor(
     }
 
     private fun fetchLocation(network: Network, address: String): String? = quietly {
+        if (!NetworkGate.check(address)) return@quietly null
         val conn = (network.openConnection(URL(address)) as HttpURLConnection).apply {
             connectTimeout = 4000
             readTimeout = 4000

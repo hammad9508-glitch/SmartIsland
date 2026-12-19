@@ -57,7 +57,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Calendar
@@ -460,7 +459,6 @@ object IdleWeather {
     private const val TAG = "IdleWeather"
     private const val PREFS = "idle_widget_weather"
     private const val GPS_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000L
-    private const val IP_MAX_AGE_MS = 6 * 60 * 60 * 1000L
 
     /** Bumped when a reading was fetched on request (Settings > Refresh now). */
     val refreshNonce = MutableStateFlow(0)
@@ -594,19 +592,13 @@ object IdleWeather {
         return p.getFloat("ip_lat", 0f) to p.getFloat("ip_lon", 0f)
     }
 
-    private fun ipPlace(context: Context): Pair<Float, Float>? {
-        storedIp(context, IP_MAX_AGE_MS)?.let { return it }
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val body = httpGet("https://ipwho.is/") ?: return null
-        val json = JSONObject(body)
-        if (!json.optBoolean("success", true) || !json.has("latitude") || !json.has("longitude")) return null
-        val lat = round1(json.optDouble("latitude"))
-        val lon = round1(json.optDouble("longitude"))
-        p.edit().putFloat("ip_lat", lat).putFloat("ip_lon", lon).putLong("ip_at", System.currentTimeMillis()).apply()
-        return lat to lon
-    }
+    // Privacy fork: the IP-address location lookup (ipwho.is) is removed.
+    // The weather uses the manual city or the phone's own location instead.
+    @Suppress("UNUSED_PARAMETER")
+    private fun ipPlace(context: Context): Pair<Float, Float>? = null
 
     private fun httpGet(address: String): String? {
+        if (!NetworkGate.check(address)) return null
         val conn = URL(address).openConnection() as HttpURLConnection
         conn.connectTimeout = 6000
         conn.readTimeout = 6000
