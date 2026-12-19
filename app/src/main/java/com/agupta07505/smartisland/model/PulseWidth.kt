@@ -17,7 +17,8 @@ object PulseWidth {
     // Centre camera, clock side (left in LTR). Only the clock must stay visible, the notification icons
     // next to it can be covered. Clock ends around 50dp, plus some air.
     // Hardcoded instead of measured: clock width moves with font scale, 12/24h and carrier text.
-    const val EDGE_RESERVE_LEFT_DP = 60f
+    // Privacy fork: Infinity X shows "Sun 2:10 AM", about 90dp, so the wide pill keeps clear of all of it
+    const val EDGE_RESERVE_LEFT_DP = 100f
 
     // Centre camera, status icon side (right in LTR). Reserves space for the battery: ~22dp wide, 12dp from
     // the edge, ~10dp gap. Signal/wifi icons can get covered, but only as far as the content actually

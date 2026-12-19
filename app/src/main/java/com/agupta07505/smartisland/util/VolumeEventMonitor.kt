@@ -287,6 +287,9 @@ internal class VolumeEventTracker(
 
     companion object {
         const val KEY_VOLUME = "system_volume"
+
+        /** Privacy fork: no volume card on the island; the system volume panel is enough. */
+        const val VOLUME_CARD_OFF = true
         const val BURST_WINDOW_MS = 220L
         const val KEY_EDGE_WINDOW_MS = 450L
         const val STICKY_STREAM_WINDOW_MS = 4_000L
@@ -361,7 +364,7 @@ class VolumeEventMonitor(
             override fun onChange(selfChange: Boolean, uri: Uri?) {
                 runCatchingLogged(TAG, "Volume observer handling failed") {
                     val settings = settingsProvider()
-                    if (!settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) {
+                    if (VolumeEventTracker.VOLUME_CARD_OFF || !settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) {
                         return@runCatchingLogged
                     }
                     val segment = uri?.lastPathSegment
@@ -406,7 +409,7 @@ class VolumeEventMonitor(
     fun onVolumeKeyPressed(keyCode: Int) {
         val source = audioSource ?: return
         val settings = settingsProvider()
-        if (!settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) return
+        if (VolumeEventTracker.VOLUME_CARD_OFF || !settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) return
         val direction = when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> VolumeDirection.Up
             KeyEvent.KEYCODE_VOLUME_DOWN -> VolumeDirection.Down
@@ -445,7 +448,7 @@ class VolumeEventMonitor(
 
     private fun postCard(card: IslandNotification) {
         val settings = settingsProvider()
-        if (!settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) return
+        if (VolumeEventTracker.VOLUME_CARD_OFF || !settings.enabled || !settings.isEventEnabled(IslandEvent.VOLUME.id)) return
         if (shadeOpen?.value == true && settings.hideInShade) return
         repository.postSystemEvent(card, IslandEvent.VOLUME.id, settings)
         scheduleDismiss()
