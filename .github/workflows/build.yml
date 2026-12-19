@@ -67,14 +67,15 @@ jobs:
             echo "::warning::FORK_KEYSTORE_B64 / FORK_KEYSTORE_PASSWORD secrets are missing; this APK uses a random key."
           fi
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+      # Release build: optimized (R8), not debuggable, no debug-only components. Much faster on the phone.
+      - name: Build release APK
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: SmartIsland-Private-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -82,7 +83,7 @@ jobs:
       - name: Publish APK to the apk branch
         run: |
           mkdir -p "$RUNNER_TEMP/apk" && cd "$RUNNER_TEMP/apk"
-          cp "$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk" SmartIsland-Private.apk
+          cp "$GITHUB_WORKSPACE/app/build/outputs/apk/release/app-release.apk" SmartIsland-Private.apk
           echo "Built from ${GITHUB_SHA} on $(date -u +%Y-%m-%dT%H:%MZ)" > BUILD-INFO.txt
           git init -q -b apk
           git config user.name "github-actions[bot]"
