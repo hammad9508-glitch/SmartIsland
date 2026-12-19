@@ -187,6 +187,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                         viewModel.setShadeOpen(false)
                         isLockScreenActive = true
                         windowHandler.removeCallbacks(unlockPollRunnable)
+                        appSwitchFlash.reset()
                         unlockHandled = false
                         keyguardSeenWhileOff = isKeyguardLocked()
                         windowHandler.removeCallbacks(keyguardOffCheckRunnable)
@@ -218,6 +219,7 @@ class SmartIslandOverlayService : AccessibilityService() {
             if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 val eventPackage = event?.packageName?.toString()
                 if (eventPackage != null && eventPackage in launcherPackages) {
+                    appSwitchFlash.onLauncher()
                     launcherQuietUntilMs = SystemClock.elapsedRealtime() + LAUNCHER_QUIET_MS
                     windowHandler.removeCallbacks(launcherSettleRunnable)
                     windowHandler.postDelayed(launcherSettleRunnable, LAUNCHER_QUIET_MS)
@@ -267,6 +269,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                         return@runCatchingLogged
                     }
                     if (!foregroundFromWindows) viewModel.foregroundPackage.value = openedPackage
+                    if (!locked && openedPackage !in launcherPackages) appSwitchFlash.onAppInFront(openedPackage)
                     applyWindowLayout()
                     // Dialogs also trigger window changes, so leave notification dismissal to explicit actions.
                 }
@@ -418,6 +421,19 @@ class SmartIslandOverlayService : AccessibilityService() {
         if (!isInteractive() && runCatching { isKeyguardLocked() }.getOrDefault(false)) {
             keyguardSeenWhileOff = true
         }
+    }
+
+    // Privacy fork: the app that comes to the front shows on the island for about a second
+    private val appSwitchFlash by lazy {
+        AppSwitchFlash(
+            context = this,
+            repository = { if (::notificationRepository.isInitialized) notificationRepository else null },
+            handler = windowHandler,
+            canShow = {
+                !destroyed && viewModelHolder.ready && !isLockScreenActive && isInteractive() &&
+                    !viewModel.expanded.value
+            }
+        )
     }
 
     private fun endLauncherQuiet() {
@@ -933,6 +949,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         windowHandler.removeCallbacks(launcherSettleRunnable)
         windowHandler.removeCallbacks(unlockPollRunnable)
         windowHandler.removeCallbacks(keyguardOffCheckRunnable)
+        appSwitchFlash.stop()
         windowRefreshPending = false
         windowPackageCache.clear()
 

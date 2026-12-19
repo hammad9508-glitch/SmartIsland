@@ -392,7 +392,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         }
     )
 
-    private val clocks = NotificationClockReader()
+    private val clocks = NotificationClockReader { runCatching { applicationContext }.getOrNull() }
     private val tracer = NotificationTracer()
     private var recordingWatchdog: Job? = null
     private var transferExpiryJob: Job? = null

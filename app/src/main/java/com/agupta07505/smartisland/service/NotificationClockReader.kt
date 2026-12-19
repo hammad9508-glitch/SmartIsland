@@ -17,6 +17,7 @@ import com.agupta07505.smartisland.model.IslandNotificationAction
 import com.agupta07505.smartisland.util.NotificationViewInspector
 import com.agupta07505.smartisland.util.RecordingClock
 import com.agupta07505.smartisland.util.ShadeActions
+import com.agupta07505.smartisland.util.MetricClock
 import com.agupta07505.smartisland.util.TimerClock
 import com.agupta07505.smartisland.util.TimerFreeze
 import com.agupta07505.smartisland.util.TimerStopwatchParser
@@ -24,7 +25,7 @@ import com.agupta07505.smartisland.util.VoipCallSignal
 import com.agupta07505.smartisland.util.isScreenRecordingComplete
 import java.util.concurrent.ConcurrentHashMap
 
-internal class NotificationClockReader {
+internal class NotificationClockReader(private val contextProvider: () -> android.content.Context? = { null }) {
     private val recordingStates = ConcurrentHashMap<String, RecordingClock.State>()
     private val lastClocks = ConcurrentHashMap<String, RecordingClock.State>()
     private val lastTimerTargets = ConcurrentHashMap<String, Long>()
@@ -71,7 +72,11 @@ internal class NotificationClockReader {
             val rawSub = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
             val nowMs = System.currentTimeMillis()
             val clockKey = "${sbn.packageName}|${mode.name}"
-            val clockPaused = if (isStopwatch) {
+            // Privacy fork: Android 17's MetricStyle stopwatch holds its exact start or paused time
+            val metric = if (isStopwatch) MetricClock.read(contextProvider(), notification, wantStopwatch = true) else null
+            val clockPaused = if (metric != null) {
+                metric.pausedMs != null
+            } else if (isStopwatch) {
                 // stays paused across the app's cancel-and-repost until it offers Pause again
                 RecordingClock.resolvePaused(
                     detected = TimerStopwatchParser.isStopwatchPaused(notification) ||
@@ -97,13 +102,17 @@ internal class NotificationClockReader {
             val stockStopwatch = isShadeFixCard && isStopwatch
             val showsChronometer = !extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false) &&
                 extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false) && notification.`when` in 1..nowMs
-            val exactRunningBase: Long? = if (stockStopwatch && !clockPaused) {
+            val exactRunningBase: Long? = if (metric != null) {
+                metric.zeroWallMs
+            } else if (stockStopwatch && !clockPaused) {
                 viewStartMs ?: notification.`when`.takeIf { showsChronometer }
             } else {
                 null
             }
             // stopped chronometer corrected to the post time
-            val exactFrozenMs: Long? = if (stockStopwatch && clockPaused) {
+            val exactFrozenMs: Long? = if (metric != null) {
+                metric.pausedMs
+            } else if (stockStopwatch && clockPaused) {
                 viewInfo?.takeIf { !it.chronometerCountDown }?.let { cv ->
                     cv.chronometerBaseMs?.let { base ->
                         val applyDelayMs = (nowMs - sbn.postTime).coerceAtLeast(0L)
@@ -123,7 +132,9 @@ internal class NotificationClockReader {
                 nowMillis = nowMs,
                 paused = clockPaused,
                 finished = !isStopwatch && notification.isScreenRecordingComplete(),
-                parsedMs = if (stockStopwatch) {
+                parsedMs = if (metric != null) {
+                    metric.pausedMs
+                } else if (stockStopwatch) {
                     if (clockPaused) {
                         RecordingClock.frozenReading(
                             paused = true,
@@ -250,6 +261,7 @@ internal class NotificationClockReader {
         isMiuiRom: Boolean
     ): Long {
         val voipLive = VoipCallSignal.active
+        val metricEnd = if (mode == IslandMode.Timer) metricTimerEnd(notification) else null
         return when {
             recordingState != null -> recordingState.startMillis
             // a running call's chronometer start is the real call start
@@ -268,6 +280,11 @@ internal class NotificationClockReader {
             mode == IslandMode.IncomingCall && !isNowRinging && voipLive && existingNotif == null &&
                 VoipCallSignal.sinceMillis > 0 ->
                 VoipCallSignal.sinceMillis
+            // Privacy fork: a running Android 17 MetricStyle timer has its exact end
+            mode == IslandMode.Timer && metricEnd != null -> {
+                lastTimerTargets[sbn.packageName] = metricEnd
+                metricEnd
+            }
             mode == IslandMode.Timer && timerFrozenMs != null -> System.currentTimeMillis() + timerFrozenMs
             // the shade's own count-down chronometer is the exact time left
             mode == IslandMode.Timer && timerViewRunningMs != null -> {
@@ -349,6 +366,9 @@ internal class NotificationClockReader {
             target
         }
     }
+
+    private fun metricTimerEnd(notification: Notification): Long? =
+        MetricClock.read(contextProvider(), notification, wantStopwatch = false)?.zeroWallMs
 
     private fun stopwatchStartMillis(notification: Notification, existingNotif: IslandNotification?): Long {
         val elSec = TimerStopwatchParser.parseStopwatchElapsedSeconds(notification)
