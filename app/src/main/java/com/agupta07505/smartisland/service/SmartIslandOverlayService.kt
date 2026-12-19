@@ -1330,8 +1330,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val SETTLE_SCAN_FIRST_MS = 400L
         /** Privacy fork perf: how long window work waits while the launcher animates (home, Recents). */
         private const val LAUNCHER_QUIET_MS = 700L
-        private const val UNLOCK_POLL_MS = 120L
-        private const val UNLOCK_POLL_WINDOW_MS = 4000L
+        private const val UNLOCK_POLL_MS = 150L
+        private const val UNLOCK_POLL_WINDOW_MS = 15_000L
         private const val KEYGUARD_OFF_CHECK_FIRST_MS = 500L
         private const val KEYGUARD_OFF_CHECK_SECOND_MS = 1500L
         private const val SETTLE_SCAN_SECOND_MS = 1_100L

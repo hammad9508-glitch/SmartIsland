@@ -219,7 +219,9 @@ private suspend fun CutoutAnims.playFingerprint(direct: Boolean, session: Int, s
     coroutineScope {
         if (direct) {
             fpIn.snapTo(1f)
+            fpScan.snapTo(FP_NO_SCAN)
             launch { scanT.animateTo(FACE_ID_EYES_START, tween(finalMs(FPD_FADE_IN_MS), easing = LinearEasing)) }
+            delay(finalMs(FPD_TICK_AT_MS).toLong())
         } else {
             coroutineScope {
                 launch { result.animateTo(0f, tween(finalMs(FP_MORPH_IN_MS), easing = LinearEasing)) }
@@ -230,14 +232,14 @@ private suspend fun CutoutAnims.playFingerprint(direct: Boolean, session: Int, s
                     }
                 }
             }
+            fpScan.snapTo(0f)
+            fpScan.animateTo(1f, tween(finalMs(FP_SWEEP_UP_MS), easing = LinearEasing))
+            fpScan.animateTo(0f, tween(finalMs(FP_SWEEP_DOWN_MS), easing = LinearEasing))
+            fpScan.snapTo(FP_NO_SCAN)
         }
-        fpScan.snapTo(0f)
-        fpScan.animateTo(1f, tween(finalMs(FP_SWEEP_UP_MS), easing = LinearEasing))
-        fpScan.animateTo(0f, tween(finalMs(FP_SWEEP_DOWN_MS), easing = LinearEasing))
-        fpScan.snapTo(FP_NO_SCAN)
         gotFace = true
-        result.animateTo(1f, tween(finalMs(RESULT_IN_MS), easing = FastOutSlowInEasing))
-        delay(finalMs(RESULT_HOLD_MS).toLong())
+        result.animateTo(1f, tween(finalMs(if (direct) FPD_TO_TICK_MS else RESULT_IN_MS), easing = FastOutSlowInEasing))
+        delay(finalMs(if (direct) FPD_HOLD_MS else RESULT_HOLD_MS).toLong())
         fingerprintSplit = true
         splitT.animateTo(1f, tween(finalMs(TICK_SPLIT_MS), easing = FastOutSlowInEasing))
         turnT.animateTo(1f, tween(finalMs(ARC_TURN_MS), easing = FastOutSlowInEasing))

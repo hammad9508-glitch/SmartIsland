@@ -449,7 +449,7 @@ class FaceUnlockCoordinator(private val out: Output) {
 
         const val NON_FACE_LEAD_MS = 1500L
         /** Privacy fork: an unlock within this time of the screen waking plays the fingerprint animation. */
-        const val QUICK_UNLOCK_MS = 3000L
+        const val QUICK_UNLOCK_MS = 15_000L
 
         const val EARLY_APP_GRACE_MS = 2500L
 

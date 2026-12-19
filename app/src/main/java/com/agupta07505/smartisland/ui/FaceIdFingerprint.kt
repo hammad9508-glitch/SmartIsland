@@ -34,6 +34,13 @@ internal const val FP_TICK_FADE = 0.35f
 
 internal const val FPD_FADE_IN_MS = 100
 
+// Privacy fork: a direct fingerprint card starts after the phone is already unlocked, so it skips the scan
+// sweep and goes straight to the tick
+internal const val FPD_OPEN_MS = 220
+internal const val FPD_TICK_AT_MS = 120
+internal const val FPD_TO_TICK_MS = 240
+internal const val FPD_HOLD_MS = 200
+
 internal const val FP_NO_SCAN = -1f
 
 private const val FP_CENTRE_DROP = 2f
