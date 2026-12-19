@@ -59,7 +59,6 @@ import com.agupta07505.smartisland.util.FaceIdController
 import com.agupta07505.smartisland.util.ForegroundApp
 import com.agupta07505.smartisland.util.FullscreenProbe
 import com.agupta07505.smartisland.util.FullscreenProbeRunner
-import com.agupta07505.smartisland.util.HotspotSettingsAutomation
 import com.agupta07505.smartisland.util.InAppStopwatch
 import com.agupta07505.smartisland.util.InAppTimer
 import com.agupta07505.smartisland.util.ShadeDetector
@@ -198,12 +197,8 @@ class SmartIslandOverlayService : AccessibilityService() {
                 // the status bar window comes and goes with the window list
                 fullscreenHide?.refresh()
             }
-            if ((eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ||
-                    eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) &&
-                event?.packageName?.toString()?.contains("settings", ignoreCase = true) == true
-            ) {
-                HotspotSettingsAutomation.onWindow(rootInActiveWindow, nowMs)
-            }
+            // Privacy fork: the hotspot automation that read the Settings app's screen is disabled,
+            // so the service never reads screen content of other apps.
             if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
                 nowMs - lastKeyguardPollMs < KEYGUARD_POLL_MS
             ) {

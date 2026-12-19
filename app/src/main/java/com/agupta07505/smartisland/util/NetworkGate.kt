@@ -14,18 +14,14 @@ import java.net.URL
 /**
  * The only place that decides whether the app may contact a server.
  *
- * Only Open-Meteo's weather, geocoding and air-quality services are allowed, over https.
- * Every other host (lyrics, GitHub update checks, IP-location lookups, custom weather
- * providers) is refused before any connection is opened.
+ * The fork has no INTERNET permission, and this gate allows no host at all, so every
+ * request (weather, lyrics, GitHub update checks, IP-location lookups) is refused
+ * before any connection is opened.
  */
 object NetworkGate {
     private const val TAG = "NetworkGate"
 
-    private val ALLOWED_HOSTS = setOf(
-        "api.open-meteo.com",
-        "geocoding-api.open-meteo.com",
-        "air-quality-api.open-meteo.com"
-    )
+    private val ALLOWED_HOSTS = emptySet<String>()
 
     /** True when [address] is an https address on an allowed host. */
     fun isAllowed(address: String): Boolean {
