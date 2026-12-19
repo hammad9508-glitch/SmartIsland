@@ -120,6 +120,9 @@ class FaceUnlockCoordinator(private val out: Output) {
             return
         }
         if (afterNonFaceUnlock && faceOnly) return
+        // Privacy fork: without system-log access no face scan is started on wake; the fingerprint
+        // animation plays when the phone is unlocked instead (onUserPresent).
+        if (!logAvailable && fingerprintEnabled) return
         if (!enabled || !locked || out.isScanning()) return
         val startedByLog = pendingStartAt != NONE && now - pendingStartAt <= START_LEAD_MS
         pendingStartAt = NONE
@@ -146,6 +149,17 @@ class FaceUnlockCoordinator(private val out: Output) {
     fun onUserPresent(now: Long) {
         locked = false
         if (appScanning) return
+        // Privacy fork: no system-log access (no Shizuku), so the unlock method is unknown. An unlock soon
+        // after the screen woke is almost always the fingerprint (or face): play the fingerprint animation.
+        if (!logAvailable && fingerprintEnabled) {
+            // NONE: the unlock broadcast came before the screen-on one (some ROMs), so it was quick too
+            val quick = screenOnAt == NONE || now - screenOnAt in 0..QUICK_UNLOCK_MS
+            if (enabled && quick && !out.isScanning()) {
+                resetUnlock()
+                beginFingerprintScan(now)
+            }
+            return
+        }
         if (!enabled || !out.isScanning()) {
             resetUnlock()
             return
@@ -428,6 +442,8 @@ class FaceUnlockCoordinator(private val out: Output) {
         const val START_LEAD_MS = 1500L
 
         const val NON_FACE_LEAD_MS = 1500L
+        /** Privacy fork: an unlock within this time of the screen waking plays the fingerprint animation. */
+        const val QUICK_UNLOCK_MS = 3000L
 
         const val EARLY_APP_GRACE_MS = 2500L
 
