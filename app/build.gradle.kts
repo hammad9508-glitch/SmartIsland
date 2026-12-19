@@ -26,10 +26,18 @@ plugins {
     id("androidx.baselineprofile")
 }
 
-val signingStoreFile = providers.environmentVariable("SIGNING_STORE_FILE")
-val signingStorePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD")
-val signingKeyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS")
-val signingKeyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD")
+// Privacy fork: signing values come from environment variables (GitHub Actions) or, for
+// local Android Studio builds, from a git-ignored keystore.properties file in the project root.
+val localKeystoreProps = java.util.Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.isFile) f.inputStream().use { load(it) }
+}
+fun signingValue(env: String, key: String) = providers.environmentVariable(env)
+    .orElse(providers.provider { localKeystoreProps.getProperty(key) })
+val signingStoreFile = signingValue("SIGNING_STORE_FILE", "storeFile")
+val signingStorePassword = signingValue("SIGNING_STORE_PASSWORD", "storePassword")
+val signingKeyAlias = signingValue("SIGNING_KEY_ALIAS", "keyAlias")
+val signingKeyPassword = signingValue("SIGNING_KEY_PASSWORD", "keyPassword")
 val hasReleaseSigning = signingStoreFile.isPresent &&
     signingStorePassword.isPresent &&
     signingKeyAlias.isPresent &&
@@ -80,7 +88,7 @@ android {
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {
-                storeFile = file(signingStoreFile.get())
+                storeFile = rootProject.file(signingStoreFile.get())
                 storePassword = signingStorePassword.get()
                 keyAlias = signingKeyAlias.get()
                 keyPassword = signingKeyPassword.get()
