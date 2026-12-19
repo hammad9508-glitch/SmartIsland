@@ -230,7 +230,10 @@ internal class OverlayFaceUnlockController(
         if (!stillOn) coordinator.onScreenOff()
     }
 
-    fun onUserPresent() = coordinator.onUserPresent(SystemClock.elapsedRealtime())
+    fun onUserPresent() {
+        AppLogRecorder.i("FaceUnlock", "unlock (user present) broadcast received")
+        coordinator.onUserPresent(SystemClock.elapsedRealtime())
+    }
 
     private fun syncStateFromSystem(): Pair<Boolean, Boolean> {
         val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager

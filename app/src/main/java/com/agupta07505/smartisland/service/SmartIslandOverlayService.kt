@@ -190,6 +190,19 @@ class SmartIslandOverlayService : AccessibilityService() {
         runCatchingLogged(TAG, "onAccessibilityEvent failed") {
             if (destroyed || !viewModelHolder.ready) return@runCatchingLogged
             val eventType = event?.eventType
+            // Privacy fork perf: when the launcher (home screen or Recents) comes up, skip the window work
+            // while its animation runs and do one refresh when it settles. Another app coming up ends the wait.
+            if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                val eventPackage = event?.packageName?.toString()
+                if (eventPackage != null && eventPackage in launcherPackages) {
+                    launcherQuietUntilMs = SystemClock.elapsedRealtime() + LAUNCHER_QUIET_MS
+                    windowHandler.removeCallbacks(launcherSettleRunnable)
+                    windowHandler.postDelayed(launcherSettleRunnable, LAUNCHER_QUIET_MS)
+                    return@runCatchingLogged
+                }
+                if (eventPackage != null && eventPackage != packageName) endLauncherQuiet()
+            }
+            if (SystemClock.elapsedRealtime() < launcherQuietUntilMs) return@runCatchingLogged
             // Privacy fork perf: the fullscreen check now runs with the throttled window refresh below
             // (refreshWindowsNow), not on every event; animations like Recents fire dozens per second.
             // Privacy fork: the service no longer receives "window content changed" events, and the
@@ -322,6 +335,34 @@ class SmartIslandOverlayService : AccessibilityService() {
         if (windowPackageCache.size >= WINDOW_PACKAGE_CACHE_MAX) windowPackageCache.clear()
         windowPackageCache[w.id] = pkg
         return pkg
+    }
+
+    // Privacy fork perf: launcher packages (home screen and Recents), see onAccessibilityEvent
+    private val launcherPackages: Set<String> by lazy {
+        val home = runCatchingLogged(TAG, "Home app lookup failed") {
+            packageManager.resolveActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0
+            )?.activityInfo?.packageName
+        }
+        setOfNotNull(home, "com.android.launcher3", "com.google.android.apps.nexuslauncher")
+            .filter { it != "android" }.toSet()
+    }
+    private var launcherQuietUntilMs = 0L
+    private val launcherSettleRunnable = Runnable {
+        launcherQuietUntilMs = 0L
+        if (destroyed || !viewModelHolder.ready) return@Runnable
+        runCatchingLogged(TAG, "Launcher settle refresh failed") {
+            val locked = isKeyguardLocked()
+            isLockScreenActive = locked
+            refreshWindowsNow(locked)
+            applyWindowLayout()
+        }
+    }
+
+    private fun endLauncherQuiet() {
+        if (launcherQuietUntilMs == 0L) return
+        launcherQuietUntilMs = 0L
+        windowHandler.removeCallbacks(launcherSettleRunnable)
     }
 
     private fun refreshWindowsThrottled(locked: Boolean): Boolean {
@@ -828,6 +869,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         serviceScope.cancel()
         windowHandler.removeCallbacks(windowRefreshRunnable)
         windowHandler.removeCallbacks(settleScanRunnable)
+        windowHandler.removeCallbacks(launcherSettleRunnable)
         windowRefreshPending = false
         windowPackageCache.clear()
 
@@ -1223,6 +1265,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val WIDGET_ISLAND_EVENT_GRACE_MS = 500L
         private const val WINDOW_REFRESH_MIN_MS = 250L // privacy fork perf: was 120 ms
         private const val SETTLE_SCAN_FIRST_MS = 400L
+        /** Privacy fork perf: how long window work waits while the launcher animates (home, Recents). */
+        private const val LAUNCHER_QUIET_MS = 700L
         private const val SETTLE_SCAN_SECOND_MS = 1_100L
         private const val WINDOW_PACKAGE_CACHE_MAX = 96
     }

@@ -122,7 +122,10 @@ class FaceUnlockCoordinator(private val out: Output) {
         if (afterNonFaceUnlock && faceOnly) return
         // Privacy fork: without system-log access no face scan is started on wake; the fingerprint
         // animation plays when the phone is unlocked instead (onUserPresent).
-        if (!logAvailable && fingerprintEnabled) return
+        if (!logAvailable && fingerprintEnabled) {
+            out.note("no-log mode: screen on (locked=$locked enabled=$enabled), waiting for the unlock")
+            return
+        }
         if (!enabled || !locked || out.isScanning()) return
         val startedByLog = pendingStartAt != NONE && now - pendingStartAt <= START_LEAD_MS
         pendingStartAt = NONE
@@ -154,6 +157,9 @@ class FaceUnlockCoordinator(private val out: Output) {
         if (!logAvailable && fingerprintEnabled) {
             // NONE: the unlock broadcast came before the screen-on one (some ROMs), so it was quick too
             val quick = screenOnAt == NONE || now - screenOnAt in 0..QUICK_UNLOCK_MS
+            val sinceScreenOn = if (screenOnAt == NONE) -1L else now - screenOnAt
+            out.note("no-log mode: unlocked ${sinceScreenOn} ms after screen on, enabled=$enabled " +
+                "quick=$quick scanning=${out.isScanning()}")
             if (enabled && quick && !out.isScanning()) {
                 resetUnlock()
                 beginFingerprintScan(now)
