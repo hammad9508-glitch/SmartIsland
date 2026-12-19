@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -74,7 +73,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.agupta07505.smartisland.ui.IslandText as Text
 
-internal val VOLUME_EXPANDED_HEIGHT = 128.dp
+internal val VOLUME_EXPANDED_HEIGHT = 108.dp
 private const val VOLUME_EXPANDED_FOLLOW_MS = 180
 
 /**
@@ -277,7 +276,6 @@ internal fun VolumeExpanded(
             }
         }
 
-        Spacer(Modifier.height(0.dp))
     }
 }
 

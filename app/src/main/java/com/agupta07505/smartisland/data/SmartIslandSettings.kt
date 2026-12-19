@@ -290,7 +290,7 @@ data class SmartIslandSettings(
     /** Colour of the LEDs: red, amber, green or white. */
     val ledTickColor: String = LedTick.COLOR_RED,
     val ledTickStagger: Boolean = true,
-    val animSpeedPortrait: String = AnimationSpeed.ID_RELAXED,
+    val animSpeedPortrait: String = AnimationSpeed.ID_NORMAL,
     val animSpeedLandscape: String = AnimationSpeed.ID_RELAXED,
     /** Merge style of the secondary round cutout into the primary one: "slide" or "bubble". */
     val mergeStyle: String = MergeStyle.ID_SLIDE,

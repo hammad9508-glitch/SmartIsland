@@ -239,7 +239,13 @@ private fun TouchState.tapCollapsedPill() {
         wiring.actions.idle.dotTap()
     } else if (wiring.view.notifications.isNotEmpty()) {
         // (Shortcuts on an empty island need a hold, i.e. a long press.)
-        wiring.actions.expand.toggle()
+        // Privacy fork, iPhone style: a tap opens the card's app; a hold opens the card (see launchHold)
+        val current = wiring.view.notifications.getOrNull(wiring.view.selectedIndex)
+        if (IphoneGestures.tapOpensApp(current, IphoneGestures.locked(context))) {
+            runner.run(SwipeAction.OpenApp, current)
+        } else {
+            wiring.actions.expand.toggle()
+        }
     }
 }
 

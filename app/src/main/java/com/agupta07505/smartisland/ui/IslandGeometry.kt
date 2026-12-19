@@ -166,8 +166,9 @@ internal val GLIDE_EASING = CubicBezierEasing(
 )
 internal val MERGE_OUT_EASING = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
 
-internal fun islandSpringDamping(isLandscape: Boolean): Float = if (isLandscape) 0.86f else 0.8f
-internal fun islandSpringStiffness(isLandscape: Boolean): Float = if (isLandscape) 280f else 400f
+// Privacy fork: portrait tuned toward the iPhone island, quicker with a small overshoot
+internal fun islandSpringDamping(isLandscape: Boolean): Float = if (isLandscape) 0.86f else 0.74f
+internal fun islandSpringStiffness(isLandscape: Boolean): Float = if (isLandscape) 280f else 440f
 
 internal fun idleClosePlan(
     speed: AnimationSpeed,
@@ -183,7 +184,7 @@ internal enum class CompactNotificationShape { MiniPill, Circle }
 internal fun defaultEstimatedHeightForMode(mode: IslandMode?): Dp {
     return when (mode) {
         IslandMode.Music -> 175.dp
-        IslandMode.Notification -> 135.dp
+        IslandMode.Notification -> 104.dp
         IslandMode.IncomingCall -> 115.dp
         IslandMode.CallEnded -> 132.dp
         IslandMode.Battery -> BATTERY_EXPANDED_HEIGHT

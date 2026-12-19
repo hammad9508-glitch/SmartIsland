@@ -374,6 +374,16 @@ internal class TouchState(
     private fun launchHold(): Job = scope.launch {
         delay(HOLD_GESTURE_THRESHOLD_MS)
         isHoldRegistered = true
+        // Privacy fork, iPhone style: holding a pill that has a card opens the card under the finger
+        if (!wasExpandedAtStart && !isDragging && !pillGestureTriggered && !tapGuard.exceeded &&
+            wiring.view.notifications.isNotEmpty() && !ui.widgetIslandOpen && !ui.widgetIslandShown &&
+            !(wiring.view.settings.autoHidePill && ui.isAutoHidden)
+        ) {
+            pillGestureTriggered = true
+            IslandHaptics.play(context, HapticStrength.fromId(wiring.view.settings.hapticStrength), HapticKind.Hold)
+            wiring.actions.expand.setExpanded(true)
+            return@launch
+        }
         // portrait: the Open Apps shortcut (see longPressOpensApps)
         val inCentreBand = pillCenterTapHit(
             xPx = downPosition.x, yPx = downPosition.y, shellWidthPx = shellWidthPx,

@@ -1,7 +1,7 @@
 accentColor=4283075839
 allowNetworkChecks=true
 animSpeedLandscape=relaxed
-animSpeedPortrait=relaxed
+animSpeedPortrait=normal
 appFaceIdEnabled=true
 appFaceIdStyle=square_tick
 autoExpandOnLockScreen=true

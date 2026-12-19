@@ -350,7 +350,7 @@ class SmartIslandSettingsTest {
     fun badAnimSpeedAndOldBackups() {
         val bad = """{"settings": {"animSpeedPortrait": "warp", "animSpeedLandscape": ""}}"""
         val parsed = SmartIslandSettings.fromJson(bad)
-        assertEquals("relaxed", parsed.animSpeedPortrait)
+        assertEquals("normal", parsed.animSpeedPortrait)
         assertEquals("relaxed", parsed.animSpeedLandscape)
         val old = SmartIslandSettings.fromJson("""{"settings": {"width": 100}}""")
         assertEquals(false, old.autoExpandDuringDnd)
@@ -431,7 +431,7 @@ class SmartIslandSettingsTimingAndStyleTest {
     @Test
     fun animSpeedRulesDefaults() {
         val d = SmartIslandSettings.Default
-        assertEquals("relaxed", d.animSpeedPortrait)
+        assertEquals("normal", d.animSpeedPortrait)
         assertEquals("relaxed", d.animSpeedLandscape)
         assertEquals(false, d.autoExpandDuringDnd)
         assertEquals(emptySet<String>(), d.noExpandPackages)

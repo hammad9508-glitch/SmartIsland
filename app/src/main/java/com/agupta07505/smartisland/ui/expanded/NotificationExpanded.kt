@@ -85,10 +85,10 @@ private val ACTION_BUTTON_HEIGHT = 28.dp
 
 /**
  * The tallest a notification card gets: the reader's text at its cap, a row of link or reply chips and the action
- * row, with the card's padding (20 dp above, 16 below) and the 14 dp between rows
+ * row, with the card's padding (14 dp above, 16 below) and the 10 dp between rows
  */
 internal val NOTIFICATION_CARD_MAX_HEIGHT =
-    20.dp + EXPANDED_TEXT_MAX_HEIGHT + 14.dp + NOTIFICATION_CHIP_HEIGHT + 14.dp + ACTION_BUTTON_HEIGHT + 16.dp
+    14.dp + EXPANDED_TEXT_MAX_HEIGHT + 10.dp + NOTIFICATION_CHIP_HEIGHT + 10.dp + ACTION_BUTTON_HEIGHT + 16.dp
 
 internal fun expandableNotificationText(shortText: String, bigText: String): String =
     if (bigText.isNotBlank() && bigText != shortText && bigText.length > shortText.length) bigText else shortText
@@ -236,8 +236,8 @@ fun NotificationExpanded(
             // Top-anchored while a step follows the finger, centring the frozen copy in the taller slot would draw its
             // text lower than the real card's
             .wrapContentHeight(align = rememberStepAwareAlignment())
-            .padding(start = 18.dp, top = 20.dp, end = 18.dp, bottom = bottomPadding),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
             modifier = Modifier
@@ -345,7 +345,7 @@ private fun NotificationAppIcon(notification: IslandNotification?, settings: Sma
     val mainIcon = largeIcon ?: icon
     if (mainIcon != null) {
         val clipShape = if (largeIcon != null) CircleShape else RoundedCornerShape(8.dp)
-        Box(modifier = Modifier.size(42.dp)) {
+        Box(modifier = Modifier.size(38.dp)) {
             Image(
                 bitmap = mainIcon.asImageBitmap(),
                 contentDescription = null,
@@ -374,7 +374,7 @@ private fun NotificationAppIcon(notification: IslandNotification?, settings: Sma
     } else {
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(38.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(Color(settings.notificationDotColor)),
             contentAlignment = Alignment.Center
@@ -424,19 +424,19 @@ private fun RowScope.NotificationTextColumn(
             color = LocalIslandPalette.current.text,
             maxLines = if (textExpanded) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,
-            fontSize = 17.sp,
-            lineHeight = 20.sp,
+            fontSize = 15.sp,
+            lineHeight = 19.sp,
             fontWeight = FontWeight.SemiBold,
             onTextLayout = { if (!textExpanded) onTitleCutOffChange(it.hasVisualOverflow) }
         )
         if (bodyText.isNotBlank()) Text(
             text = bodyText,
             color = LocalIslandPalette.current.textSecondary,
-            minLines = if (previewShown) 1 else 2,
+            minLines = 1,
             maxLines = if (textExpanded) Int.MAX_VALUE else if (previewShown) 3 else 2,
             overflow = if (textExpanded) TextOverflow.Clip else TextOverflow.Ellipsis,
-            fontSize = 13.sp,
-            lineHeight = 16.sp,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
             onTextLayout = { if (!textExpanded) onTextCutOffChange(it.hasVisualOverflow) }
         )
     }

@@ -40,6 +40,8 @@ internal class AppSwitchFlash(
         pending = null
         if (!canShow()) return@Runnable
         val repo = repository() ?: return@Runnable
+        // a call, music or a notification is already on the island: no extra bubble beside it
+        if (repo.notifications.value.any { it.key != KEY }) return@Runnable
         lastShown = pkg
         showing = true
         val label = labels.labelOf(pkg)
