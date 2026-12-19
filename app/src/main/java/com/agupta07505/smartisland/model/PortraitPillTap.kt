@@ -114,8 +114,10 @@ fun longPressOpensApps(
     return if (centreOverlapsCutout || notchMode) !touchInCentreBand else true
 }
 
-fun portraitCenterTapIsIdleControl(isLandscape: Boolean, notchMode: Boolean, hasCards: Boolean): Boolean =
-    !isLandscape && hasCards
+// Privacy fork, iPhone style: the middle of the pill (over the camera) is part of the pill. A tap there opens the app
+// like anywhere else, instead of putting every card away (that left an empty pill during calls and recordings)
+@Suppress("UNUSED_PARAMETER")
+fun portraitCenterTapIsIdleControl(isLandscape: Boolean, notchMode: Boolean, hasCards: Boolean): Boolean = false
 
 data class ExpandedCloseZone(
     val widthDp: Float,

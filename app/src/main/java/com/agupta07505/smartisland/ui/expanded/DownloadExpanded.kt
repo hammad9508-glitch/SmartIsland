@@ -122,7 +122,7 @@ fun DownloadExpanded(
                     onCollapse()
                 }
             }
-            .padding(start = 14.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding)
+            .padding(start = 14.dp, top = 12.dp, end = 16.dp, bottom = bottomPadding)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -218,13 +218,14 @@ private fun RowScope.DownloadReadout(
             Text(text = badgeLabel, color = palette.textTertiary, fontSize = 13.sp, maxLines = 1,
                 overflow = TextOverflow.Ellipsis)
         }
-        Row(verticalAlignment = Alignment.Bottom) {
+        // Privacy fork: compact like the iPhone; no big "--" when the app gives no progress
+        if (notification.progressMax > 0) Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = pctNumber,
                 color = numberColor,
-                fontSize = 48.sp,
-                lineHeight = 52.sp,
-                letterSpacing = (-1.5).sp,
+                fontSize = 30.sp,
+                lineHeight = 34.sp,
+                letterSpacing = (-0.8).sp,
                 maxLines = 1,
                 softWrap = false
             )
@@ -232,9 +233,9 @@ private fun RowScope.DownloadReadout(
                 Text(
                     text = "%",
                     color = numberColor,
-                    fontSize = 24.sp,
-                    lineHeight = 24.sp,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
+                    fontSize = 16.sp,
+                    lineHeight = 16.sp,
+                    modifier = Modifier.padding(start = 2.dp, bottom = 5.dp),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -286,7 +287,7 @@ private fun DownloadProgressBar(
     accentColor: Color
 ) {
     val palette = LocalIslandPalette.current
-    Box(modifier = Modifier.padding(top = 14.dp).fillMaxWidth()) {
+    Box(modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) {
         if (notification.progressMax > 0) {
             Box(
                 modifier = Modifier

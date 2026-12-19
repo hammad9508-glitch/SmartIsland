@@ -23,7 +23,8 @@ object PulseWidth {
     // Centre camera, status icon side (right in LTR). Reserves space for the battery: ~22dp wide, 12dp from
     // the edge, ~10dp gap. Signal/wifi icons can get covered, but only as far as the content actually
     // reaches, so short values leave them alone. Hardcoded for the same reason as the left one.
-    const val EDGE_RESERVE_RIGHT_DP = 44f
+    // Privacy fork: vibrate, signal, Wi-Fi and battery all stay visible (they start about 112dp from the edge)
+    const val EDGE_RESERVE_RIGHT_DP = 116f
 
     data class Reserves(val leftDp: Float, val rightDp: Float)
 
@@ -139,10 +140,13 @@ object PulseWidth {
     private fun extents(baseDp: Float, max: MaxWidth, shiftDp: Float, wantLeft: Float, wantRight: Float): Reach {
         val reachLeft = maxOf(baseDp / 2f, max.leftDp)
         val reachRight = maxOf(baseDp / 2f, max.rightDp)
-        return Reach(
-            maxOf(baseDp / 2f + shiftDp, minOf(wantLeft, reachLeft + shiftDp)),
-            maxOf(baseDp / 2f - shiftDp, minOf(wantRight, reachRight - shiftDp))
+        // Privacy fork, iPhone style: the pill grows evenly both ways around its settled centre, as far as the
+        // tighter side allows, so it never drifts over the clock or the status icons. Longer text scrolls.
+        val side = maxOf(
+            baseDp / 2f,
+            minOf(maxOf(wantLeft - shiftDp, wantRight + shiftDp), minOf(reachLeft, reachRight))
         )
+        return Reach(side + shiftDp, side - shiftDp)
     }
 
     const val MEDIA_ICON_SIZE_DP = 14f

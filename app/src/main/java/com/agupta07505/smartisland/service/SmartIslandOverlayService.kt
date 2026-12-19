@@ -220,6 +220,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                 val eventPackage = event?.packageName?.toString()
                 if (eventPackage != null && eventPackage in launcherPackages) {
                     appSwitchFlash.onLauncher()
+                    launcherInFront = eventPackage
                     launcherQuietUntilMs = SystemClock.elapsedRealtime() + LAUNCHER_QUIET_MS
                     windowHandler.removeCallbacks(launcherSettleRunnable)
                     windowHandler.postDelayed(launcherSettleRunnable, LAUNCHER_QUIET_MS)
@@ -373,6 +374,7 @@ class SmartIslandOverlayService : AccessibilityService() {
             .filter { it != "android" }.toSet()
     }
     private var launcherQuietUntilMs = 0L
+    private var launcherInFront: String? = null
     private val launcherSettleRunnable = Runnable {
         launcherQuietUntilMs = 0L
         if (destroyed || !viewModelHolder.ready) return@Runnable
@@ -380,6 +382,12 @@ class SmartIslandOverlayService : AccessibilityService() {
             val locked = isKeyguardLocked()
             isLockScreenActive = locked
             refreshWindowsNow(locked)
+            // The skipped launcher event used to say "the home screen is in front"; without it the island kept the
+            // app you left as the one in front and hid that app's live cards (a call, a recording) on the home screen
+            launcherInFront?.let { home ->
+                if (!locked && viewModel.foregroundPackage.value != home) viewModel.foregroundPackage.value = home
+            }
+            launcherInFront = null
             applyWindowLayout()
         }
     }
@@ -437,6 +445,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     }
 
     private fun endLauncherQuiet() {
+        launcherInFront = null
         if (launcherQuietUntilMs == 0L) return
         launcherQuietUntilMs = 0L
         windowHandler.removeCallbacks(launcherSettleRunnable)

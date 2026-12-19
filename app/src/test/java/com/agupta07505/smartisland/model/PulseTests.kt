@@ -441,8 +441,8 @@ class PulseWidthTest {
         assertEquals(0f, edge.leftDp, 0.001f)
         assertEquals(0f, PulseWidth.centredMaxWidth(360f, 30f, 0f, false).leftDp, 0.001f)
 
-        assertEquals(PulseWidth.Reserves(100f, 44f), PulseWidth.edgeReserves(false))
-        assertEquals(PulseWidth.Reserves(44f, 100f), PulseWidth.edgeReserves(true))
+        assertEquals(PulseWidth.Reserves(100f, 116f), PulseWidth.edgeReserves(false))
+        assertEquals(PulseWidth.Reserves(116f, 100f), PulseWidth.edgeReserves(true))
         // the clock is on the right now: left 180 - 44, right 360 - 180 - 60
         val rtlM = PulseWidth.centredMaxWidth(360f, 180f, 0f, false, rtl = true)
         assertEquals(136f, rtlM.leftDp, 0.001f)
@@ -484,7 +484,7 @@ class PulseWidthTest {
 
     @Test
     fun iconReserveShorterThanClock() {
-        assertTrue(PulseWidth.EDGE_RESERVE_RIGHT_DP < PulseWidth.EDGE_RESERVE_LEFT_DP)
+        assertTrue(PulseWidth.EDGE_RESERVE_RIGHT_DP > PulseWidth.EDGE_RESERVE_LEFT_DP)
         // side cameras and the edge pill keep the full reserve
         assertTrue(PulseWidth.EDGE_RESERVE_RIGHT_DP < PulseWidth.EDGE_RESERVE_DP)
     }
