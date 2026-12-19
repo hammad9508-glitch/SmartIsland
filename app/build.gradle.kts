@@ -5,6 +5,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
+import java.util.Properties
 import org.gradle.api.file.Directory
 import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
@@ -28,7 +29,7 @@ plugins {
 
 // Privacy fork: signing values come from environment variables (GitHub Actions) or, for
 // local Android Studio builds, from a git-ignored keystore.properties file in the project root.
-val localKeystoreProps = java.util.Properties().apply {
+val localKeystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.isFile) f.inputStream().use { load(it) }
 }
