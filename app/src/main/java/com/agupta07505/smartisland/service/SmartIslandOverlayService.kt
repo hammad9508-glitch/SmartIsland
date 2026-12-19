@@ -159,6 +159,21 @@ class SmartIslandOverlayService : AccessibilityService() {
                         overlayOwners.resume()
                         isLockScreenActive = isKeyguardLocked()
                         faceUnlock.onScreenOn(isLockScreenActive)
+                        // Privacy fork: Android 17 here never delivers USER_PRESENT, so the unlock is
+                        // detected from the keyguard state (see handleUnlock)
+                        windowHandler.removeCallbacks(keyguardOffCheckRunnable)
+                        unlockHandled = false
+                        if (isLockScreenActive) {
+                            unlockPollUntilMs = SystemClock.elapsedRealtime() + UNLOCK_POLL_WINDOW_MS
+                            windowHandler.removeCallbacks(unlockPollRunnable)
+                            windowHandler.postDelayed(unlockPollRunnable, UNLOCK_POLL_MS)
+                        } else if (keyguardSeenWhileOff) {
+                            // The fingerprint on the power key woke the phone already unlocked
+                            handleUnlock("screen came on already unlocked")
+                        } else {
+                            unlockHandled = true
+                        }
+                        keyguardSeenWhileOff = false
                         statusBarReapplier.trigger("screen on")
                         statusBarReapplier.startWatcher()
                         applyWindowLayout()
@@ -171,15 +186,16 @@ class SmartIslandOverlayService : AccessibilityService() {
                         shade.shadeOpen = false
                         viewModel.setShadeOpen(false)
                         isLockScreenActive = true
+                        windowHandler.removeCallbacks(unlockPollRunnable)
+                        unlockHandled = false
+                        keyguardSeenWhileOff = isKeyguardLocked()
+                        windowHandler.removeCallbacks(keyguardOffCheckRunnable)
+                        windowHandler.postDelayed(keyguardOffCheckRunnable, KEYGUARD_OFF_CHECK_FIRST_MS)
+                        windowHandler.postDelayed(keyguardOffCheckRunnable, KEYGUARD_OFF_CHECK_SECOND_MS)
                         faceUnlock.onScreenOff()
                         applyWindowLayout()
                     }
-                    Intent.ACTION_USER_PRESENT -> {
-                        isLockScreenActive = false
-                        faceUnlock.onUserPresent()
-                        statusBarReapplier.trigger("unlock")
-                        applyWindowLayout()
-                    }
+                    Intent.ACTION_USER_PRESENT -> handleUnlock("unlock broadcast")
                 }
             }
         }
@@ -190,6 +206,13 @@ class SmartIslandOverlayService : AccessibilityService() {
         runCatchingLogged(TAG, "onAccessibilityEvent failed") {
             if (destroyed || !viewModelHolder.ready) return@runCatchingLogged
             val eventType = event?.eventType
+            // Privacy fork: the keyguard state also tells when the phone was unlocked (no USER_PRESENT here)
+            val locked = isKeyguardLocked()
+            if (locked) {
+                if (!isInteractive()) keyguardSeenWhileOff = true
+            } else if (isLockScreenActive && !unlockHandled && isInteractive()) {
+                handleUnlock("window change")
+            }
             // Privacy fork perf: when the launcher (home screen or Recents) comes up, skip the window work
             // while its animation runs and do one refresh when it settles. Another app coming up ends the wait.
             if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
@@ -208,7 +231,6 @@ class SmartIslandOverlayService : AccessibilityService() {
             // Privacy fork: the service no longer receives "window content changed" events, and the
             // hotspot automation that read the Settings app's screen is removed. Only window list
             // changes arrive here; lock state also follows the screen on/off/unlock broadcasts.
-            val locked = isKeyguardLocked()
             if (isLockScreenActive != locked) {
                 isLockScreenActive = locked
                 if (locked) viewModel.widgetIsland.close(snap = true)
@@ -356,6 +378,45 @@ class SmartIslandOverlayService : AccessibilityService() {
             isLockScreenActive = locked
             refreshWindowsNow(locked)
             applyWindowLayout()
+        }
+    }
+
+    // Privacy fork: unlock detection that does not need the USER_PRESENT broadcast
+    private var unlockHandled = true
+    private var keyguardSeenWhileOff = false
+    private var unlockPollUntilMs = 0L
+
+    private fun isInteractive(): Boolean =
+        (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive == true
+
+    /** Runs once per wake, whichever signal sees the unlock first. */
+    private fun handleUnlock(source: String) {
+        if (unlockHandled) return
+        unlockHandled = true
+        windowHandler.removeCallbacks(unlockPollRunnable)
+        AppLogRecorder.i("FaceUnlock", "unlock detected: $source")
+        isLockScreenActive = false
+        faceUnlock.onUserPresent()
+        statusBarReapplier.trigger("unlock")
+        applyWindowLayout()
+    }
+
+    private val unlockPollRunnable: Runnable = object : Runnable {
+        override fun run() {
+            if (destroyed || !viewModelHolder.ready || unlockHandled) return
+            val stillLocked = runCatching { isKeyguardLocked() }.getOrDefault(true)
+            if (!stillLocked) {
+                runCatchingLogged(TAG, "Unlock poll failed") { handleUnlock("keyguard check") }
+            } else if (SystemClock.elapsedRealtime() < unlockPollUntilMs) {
+                windowHandler.postDelayed(this, UNLOCK_POLL_MS)
+            }
+        }
+    }
+
+    private val keyguardOffCheckRunnable = Runnable {
+        if (destroyed) return@Runnable
+        if (!isInteractive() && runCatching { isKeyguardLocked() }.getOrDefault(false)) {
+            keyguardSeenWhileOff = true
         }
     }
 
@@ -870,6 +931,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         windowHandler.removeCallbacks(windowRefreshRunnable)
         windowHandler.removeCallbacks(settleScanRunnable)
         windowHandler.removeCallbacks(launcherSettleRunnable)
+        windowHandler.removeCallbacks(unlockPollRunnable)
+        windowHandler.removeCallbacks(keyguardOffCheckRunnable)
         windowRefreshPending = false
         windowPackageCache.clear()
 
@@ -1267,6 +1330,10 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val SETTLE_SCAN_FIRST_MS = 400L
         /** Privacy fork perf: how long window work waits while the launcher animates (home, Recents). */
         private const val LAUNCHER_QUIET_MS = 700L
+        private const val UNLOCK_POLL_MS = 120L
+        private const val UNLOCK_POLL_WINDOW_MS = 4000L
+        private const val KEYGUARD_OFF_CHECK_FIRST_MS = 500L
+        private const val KEYGUARD_OFF_CHECK_SECOND_MS = 1500L
         private const val SETTLE_SCAN_SECOND_MS = 1_100L
         private const val WINDOW_PACKAGE_CACHE_MAX = 96
     }

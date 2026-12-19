@@ -231,7 +231,6 @@ internal class OverlayFaceUnlockController(
     }
 
     fun onUserPresent() {
-        AppLogRecorder.i("FaceUnlock", "unlock (user present) broadcast received")
         coordinator.onUserPresent(SystemClock.elapsedRealtime())
     }
 
