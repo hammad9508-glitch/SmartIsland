@@ -190,12 +190,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         runCatchingLogged(TAG, "onAccessibilityEvent failed") {
             if (destroyed || !viewModelHolder.ready) return@runCatchingLogged
             val eventType = event?.eventType
-            if (eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||
-                eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-            ) {
-                // the status bar window comes and goes with the window list
-                fullscreenHide?.refresh()
-            }
+            // Privacy fork perf: the fullscreen check now runs with the throttled window refresh below
+            // (refreshWindowsNow), not on every event; animations like Recents fire dozens per second.
             // Privacy fork: the service no longer receives "window content changed" events, and the
             // hotspot automation that read the Settings app's screen is removed. Only window list
             // changes arrive here; lock state also follows the screen on/off/unlock broadcasts.
@@ -362,6 +358,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         if (schedule) scheduleSettleScans()
         // 1 read of the window list for both checks
         val list = runCatchingLogged(TAG, "Reading the window list failed") { windows.toList() } ?: return false
+        // the status bar window comes and goes with the window list
+        fullscreenHide?.refresh()
         shade.refreshShadeState(locked, list)
         return refreshForegroundApp(locked, list)
     }
@@ -1223,7 +1221,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val AUTO_COLLAPSE_DELAY_MS = 750L
         private const val WIDGET_WINDOW_LINGER_MS = 700L
         private const val WIDGET_ISLAND_EVENT_GRACE_MS = 500L
-        private const val WINDOW_REFRESH_MIN_MS = 120L
+        private const val WINDOW_REFRESH_MIN_MS = 250L // privacy fork perf: was 120 ms
         private const val SETTLE_SCAN_FIRST_MS = 400L
         private const val SETTLE_SCAN_SECOND_MS = 1_100L
         private const val WINDOW_PACKAGE_CACHE_MAX = 96

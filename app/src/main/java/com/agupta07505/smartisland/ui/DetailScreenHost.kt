@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -92,7 +95,13 @@ internal fun DetailScreenHost(
         modifier = Modifier
             .fillMaxSize()
             .then(scrollModifier)
-            .padding(horizontal = horizontalPad, vertical = 14.dp),
+            // Privacy fork fix: leave room for the status bar (and the island) like the main page does
+            .padding(
+                start = horizontalPad,
+                end = horizontalPad,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 14.dp,
+                bottom = 14.dp
+            ),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         DetailHeader(section = section, onBack = onBack)
