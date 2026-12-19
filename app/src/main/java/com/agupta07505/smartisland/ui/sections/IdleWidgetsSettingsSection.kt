@@ -280,7 +280,7 @@ private fun IdleSelectHeader(selected: List<IdleWidgetKind>) {
             title = stringResource(R.string.idle_select_title),
             description = stringResource(R.string.idle_select_desc)
         )
-        CountBadge("${selected.size} / ${IdleWidgetKind.values().size}")
+        CountBadge("${selected.size} / ${IdleWidgets.AVAILABLE.size}")
     }
 }
 

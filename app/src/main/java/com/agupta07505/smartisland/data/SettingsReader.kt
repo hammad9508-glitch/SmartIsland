@@ -314,13 +314,13 @@ private fun SmartIslandSettings.readAppBehaviour(prefs: Preferences): SmartIslan
         welcomeDialogShown = prefs[SettingsKeys.WelcomeDialogShown] ?: defaults.welcomeDialogShown,
         torchStrobeAcknowledged = prefs[SettingsKeys.TorchStrobeAcknowledged] ?: defaults.torchStrobeAcknowledged,
         deviceType = prefs[SettingsKeys.DeviceType] ?: defaults.deviceType,
-        allowNetworkChecks = prefs[SettingsKeys.AllowNetworkChecks] ?: defaults.allowNetworkChecks,
+        allowNetworkChecks = false, // privacy fork: no internet
         detectTransfersBySpeed = prefs[SettingsKeys.DetectTransfersBySpeed] ?: defaults.detectTransfersBySpeed,
         enableNotificationHistory = prefs[SettingsKeys.EnableNotificationHistory] ?: defaults.enableNotificationHistory,
         notificationHistoryRetentionHours = prefs[SettingsKeys.NotificationHistoryRetentionHours]
             ?: defaults.notificationHistoryRetentionHours,
         showBluetoothBattery = prefs[SettingsKeys.ShowBluetoothBattery] ?: defaults.showBluetoothBattery,
-        showMusicLyrics = prefs[SettingsKeys.ShowMusicLyrics] ?: defaults.showMusicLyrics,
+        showMusicLyrics = false, // privacy fork: lyrics need internet
         enableBatteryMode = prefs[SettingsKeys.EnableBatteryMode] ?: defaults.enableBatteryMode,
         developerModeEnabled = prefs[SettingsKeys.DeveloperModeEnabled] ?: defaults.developerModeEnabled,
         showDemoSection = prefs[SettingsKeys.ShowDemoSection] ?: defaults.showDemoSection,

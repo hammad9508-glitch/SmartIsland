@@ -43,8 +43,14 @@ object IdleWidgets {
     const val MAX_CYCLE_SECONDS = 60
     const val DEFAULT_CYCLE_SECONDS = 6
 
+    /** Privacy fork: this build has no internet, so the weather and wind widgets are not offered. */
+    private val UNAVAILABLE = setOf(IdleWidgetKind.Weather, IdleWidgetKind.Wind)
+
+    /** The widget kinds this build can show. */
+    val AVAILABLE: List<IdleWidgetKind> = IdleWidgetKind.values().filter { it !in UNAVAILABLE }
+
     fun parse(stored: String): List<IdleWidgetKind> =
-        stored.split(',').mapNotNull { IdleWidgetKind.fromId(it.trim()) }.distinct()
+        stored.split(',').mapNotNull { IdleWidgetKind.fromId(it.trim()) }.filter { it !in UNAVAILABLE }.distinct()
 
     fun serialize(kinds: List<IdleWidgetKind>): String = kinds.distinct().joinToString(",") { it.id }
 

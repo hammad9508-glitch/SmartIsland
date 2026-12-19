@@ -7,7 +7,6 @@
 
 package com.agupta07505.smartisland.ui.sections
 
-import com.agupta07505.smartisland.ui.SettingsDescription
 import com.agupta07505.smartisland.ui.SettingsGroupCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -26,9 +25,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -140,16 +137,7 @@ internal fun LockScreenCard(
 
         SettingsDivider(0.2f)
 
-        ToggleRowItem(
-            searchKey = "np.network_access",
-            title = stringResource(R.string.toggle_network_access_title),
-            subtitle = stringResource(R.string.toggle_network_access_desc),
-            icon = Icons.Rounded.Public,
-            checked = settings.allowNetworkChecks,
-            onCheckedChange = scope.saveToggle(repository::setAllowNetworkChecks)
-        )
-
-        SettingsDivider(0.2f)
+        // Privacy fork: the network access toggle is removed (the app has no internet permission).
 
         ToggleRowItem(
             searchKey = "np.transfer_speed",
@@ -333,19 +321,7 @@ internal fun DisplayRulesCard(
             checked = settings.showBluetoothBattery,
             onCheckedChange = scope.saveToggle(repository::setShowBluetoothBattery)
         )
-        SettingsDivider(0.2f)
-
-        ToggleRowItem(
-            searchKey = "np.music_lyrics",
-            title = stringResource(R.string.toggle_music_lyrics_title),
-            subtitle = stringResource(R.string.toggle_music_lyrics_desc),
-            icon = Icons.Rounded.MusicNote,
-            checked = settings.showMusicLyrics,
-            onCheckedChange = scope.saveToggle(repository::setShowMusicLyrics)
-        )
-        if (settings.showMusicLyrics && !settings.allowNetworkChecks) {
-            SettingsDescription(stringResource(R.string.toggle_music_lyrics_needs_network))
-        }
+        // Privacy fork: the lyrics toggle is removed (lyrics need internet).
 
     }
 }

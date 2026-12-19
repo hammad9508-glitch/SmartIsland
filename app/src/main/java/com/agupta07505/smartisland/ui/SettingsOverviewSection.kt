@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.History
@@ -346,15 +345,7 @@ private fun SystemGroup(
 
         GroupRowDivider()
 
-        ClickableRowItem(
-            label = stringResource(R.string.card_updates_downloads_title),
-            infoDescription = stringResource(R.string.card_updates_downloads_desc),
-            icon = Icons.Rounded.Download,
-            iconTint = MaterialTheme.colorScheme.tertiary,
-            onClick = { onNavigateTo(FeatureDetailSection.UpdatesAndDownloads) }
-        )
-
-        GroupRowDivider()
+        // Privacy fork: the app-updates page (GitHub) is removed.
 
         ClickableRowItem(
             label = stringResource(R.string.card_developer_options_title),

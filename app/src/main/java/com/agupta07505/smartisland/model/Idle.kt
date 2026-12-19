@@ -42,5 +42,5 @@ object IdleWidgetOff {
     fun normalizeCycleSeconds(seconds: Int): Int =
         seconds.coerceIn(IdleWidgets.MIN_CYCLE_SECONDS, IdleWidgets.MAX_CYCLE_SECONDS)
 
-    fun allIds(): String = IdleWidgets.serialize(IdleWidgetKind.values().toList())
+    fun allIds(): String = IdleWidgets.serialize(IdleWidgets.AVAILABLE)
 }

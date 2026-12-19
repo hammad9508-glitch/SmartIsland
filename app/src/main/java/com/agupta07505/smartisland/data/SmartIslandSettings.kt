@@ -111,12 +111,13 @@ data class SmartIslandSettings(
     val enableMusicArtworkBackground: Boolean = true,
     val enableNotificationBackdrop: Boolean = true,
     val deviceType: String = "AUTO",
-    val allowNetworkChecks: Boolean = true,
+    // Privacy fork: always false, the app has no internet permission
+    val allowNetworkChecks: Boolean = false,
     val detectTransfersBySpeed: Boolean = true,
     val enableNotificationHistory: Boolean = false,
     val notificationHistoryRetentionHours: Int = 72,
     val showBluetoothBattery: Boolean = true,
-    val showMusicLyrics: Boolean = true,
+    val showMusicLyrics: Boolean = false, // privacy fork: lyrics need internet
     val enableBatteryMode: Boolean = true,
     val enableNotificationCooldown: Boolean = false,
     val notificationCooldownDurationMinutes: Int = 3,

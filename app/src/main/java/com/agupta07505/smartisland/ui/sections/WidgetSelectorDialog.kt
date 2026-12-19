@@ -79,7 +79,7 @@ internal fun WidgetSelectorDialog(
 ) {
     val selected = remember(storedIds) { IdleWidgets.parse(storedIds) }
     val pinned = remember(selected, pinnedFirst) { IdleWidgetKind.fromId(pinnedFirst)?.takeIf { it in selected } }
-    val others = IdleWidgetKind.values().filter { it !in selected }
+    val others = IdleWidgets.AVAILABLE.filter { it !in selected }
     // The dragged row follows the finger on the rows as they rest
     val draggedState = remember { mutableStateOf<IdleWidgetKind?>(null) }
     val dragOffsetYState = remember { mutableFloatStateOf(0f) }
@@ -189,7 +189,7 @@ private fun WidgetSelectorTitle(selected: List<IdleWidgetKind>) {
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        CountBadge("${selected.size} / ${IdleWidgetKind.values().size}")
+        CountBadge("${selected.size} / ${IdleWidgets.AVAILABLE.size}")
     }
 }
 
