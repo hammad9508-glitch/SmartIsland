@@ -21,7 +21,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.TextView
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -227,9 +226,8 @@ class FullscreenProbeRunner(
         val bounds = Rect()
         window.getBoundsInScreen(bounds)
         val screen = screenBoundsOf(service, windowManager)
-        val root: AccessibilityNodeInfo? = window.root
-        val pkg = root?.packageName?.toString() ?: "?"
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) root?.recycle()
+        // Privacy fork: never read the window's content tree; the window title is enough here
+        val pkg = window.title?.toString() ?: "?"
         val coversTop = bounds.top <= 0
         val coversAll = coversTop && bounds.bottom >= screen.height()
         val state = if (coversAll) "covers whole screen" else if (coversTop) "reaches top" else "starts below top"

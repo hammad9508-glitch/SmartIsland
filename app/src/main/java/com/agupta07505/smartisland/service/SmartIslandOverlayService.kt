@@ -190,21 +190,15 @@ class SmartIslandOverlayService : AccessibilityService() {
         runCatchingLogged(TAG, "onAccessibilityEvent failed") {
             if (destroyed || !viewModelHolder.ready) return@runCatchingLogged
             val eventType = event?.eventType
-            val nowMs = SystemClock.elapsedRealtime()
             if (eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||
                 eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
             ) {
                 // the status bar window comes and goes with the window list
                 fullscreenHide?.refresh()
             }
-            // Privacy fork: the hotspot automation that read the Settings app's screen is disabled,
-            // so the service never reads screen content of other apps.
-            if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
-                nowMs - lastKeyguardPollMs < KEYGUARD_POLL_MS
-            ) {
-                return@runCatchingLogged
-            }
-            lastKeyguardPollMs = nowMs
+            // Privacy fork: the service no longer receives "window content changed" events, and the
+            // hotspot automation that read the Settings app's screen is removed. Only window list
+            // changes arrive here; lock state also follows the screen on/off/unlock broadcasts.
             val locked = isKeyguardLocked()
             if (isLockScreenActive != locked) {
                 isLockScreenActive = locked
@@ -292,7 +286,6 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     /** Top of the keyboard window, Int.MAX_VALUE with none: touches on it are typing, not a tap away from the island. */
     @Volatile private var imeTopPx = Int.MAX_VALUE
-    private var lastKeyguardPollMs = 0L
     private var lastWindowRefreshMs = 0L
     private var windowRefreshPending = false
     private val windowHandler by lazy { Handler(Looper.getMainLooper()) }
@@ -1230,7 +1223,6 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val AUTO_COLLAPSE_DELAY_MS = 750L
         private const val WIDGET_WINDOW_LINGER_MS = 700L
         private const val WIDGET_ISLAND_EVENT_GRACE_MS = 500L
-        private const val KEYGUARD_POLL_MS = 1_000L
         private const val WINDOW_REFRESH_MIN_MS = 120L
         private const val SETTLE_SCAN_FIRST_MS = 400L
         private const val SETTLE_SCAN_SECOND_MS = 1_100L
