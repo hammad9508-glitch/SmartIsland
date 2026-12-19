@@ -32,7 +32,8 @@ object HoldGesture {
         if (!collapsedAtStart || dragging || pillGestureTriggered) return HoldDecision(true, false, null)
         if (onGlyph) return HoldDecision(true, opensApps, null, glow = true, readSwipe = true)
         if (opensApps) return HoldDecision(false, true, null)
-        return HoldDecision(true, false, action.takeIf { it != SwipeAction.None })
+        // Privacy fork: holding never hides the island (it left an empty pill that hid calls and recordings)
+        return HoldDecision(true, false, action.takeIf { it != SwipeAction.None && it != SwipeAction.TogglePill })
     }
 
     /**
