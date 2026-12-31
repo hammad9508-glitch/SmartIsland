@@ -2,7 +2,7 @@
 # Copyright Animesh Gupta — github.com/agupta07505
 # Licensed under the GNU GPL v3 License
 #
-# Privacy fork: builds the APK only. No Telegram or other outside notifications.
+# Privacy fork: runs the unit tests, then builds the APK. No Telegram or other outside notifications.
 
 name: Build APK
 
@@ -31,7 +31,7 @@ jobs:
   build:
     name: Build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - name: Check out repository
@@ -66,6 +66,19 @@ jobs:
           else
             echo "::warning::FORK_KEYSTORE_B64 / FORK_KEYSTORE_PASSWORD secrets are missing; this APK uses a random key."
           fi
+
+      # A failing test stops the job here: no APK is built or published.
+      - name: Run unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Release build: optimized (R8), not debuggable, no debug-only components. Much faster on the phone.
       - name: Build release APK
