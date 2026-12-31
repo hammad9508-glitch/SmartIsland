@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IdleScheduleTest {
-    private val all = listOf(IdleWidgetKind.Weather, IdleWidgetKind.Date, IdleWidgetKind.Battery, IdleWidgetKind.NetSpeed)
+    private val all = listOf(IdleWidgetKind.NextAlarm, IdleWidgetKind.Date, IdleWidgetKind.Battery, IdleWidgetKind.NetSpeed)
 
     private fun prefs(
         work: Boolean = false,
@@ -64,10 +64,10 @@ class IdleScheduleTest {
 
     @Test
     fun scheduleFiltering() {
-        val active = prefs(night = true, nightHidden = "weather,speed", work = true, workHidden = "date")
+        val active = prefs(night = true, nightHidden = "alarm,speed", work = true, workHidden = "date")
         assertEquals(listOf(IdleWidgetKind.Date, IdleWidgetKind.Battery), IdleSchedule.filter(all, active, IdleSchedule.Context.Night))
         assertEquals(
-            listOf(IdleWidgetKind.Weather, IdleWidgetKind.Battery, IdleWidgetKind.NetSpeed),
+            listOf(IdleWidgetKind.NextAlarm, IdleWidgetKind.Battery, IdleWidgetKind.NetSpeed),
             IdleSchedule.filter(all, active, IdleSchedule.Context.Work)
         )
         assertEquals(all, IdleSchedule.filter(all, active, IdleSchedule.Context.Day))
@@ -78,7 +78,7 @@ class IdleScheduleTest {
 
         val allowed = prefs(charging = true, chargingHidden = "clock")
         assertFalse(IdleSchedule.allows(allowed, IdleSchedule.Context.Charging, IdleWidgetKind.Clock))
-        assertTrue(IdleSchedule.allows(allowed, IdleSchedule.Context.Charging, IdleWidgetKind.Weather))
+        assertTrue(IdleSchedule.allows(allowed, IdleSchedule.Context.Charging, IdleWidgetKind.NextAlarm))
         assertTrue(IdleSchedule.allows(allowed, IdleSchedule.Context.Day, IdleWidgetKind.Clock))
 
         assertFalse(prefs(charging = true).needsClock)
@@ -87,25 +87,27 @@ class IdleScheduleTest {
     }
 
     @Test fun toggleHiddenIgnoresUnknown() {
-        val once = IdleSchedule.toggleHidden("bogus", IdleWidgetKind.Weather)
-        assertEquals("weather", once)
-        assertEquals("weather,date", IdleSchedule.toggleHidden(once, IdleWidgetKind.Date))
-        assertEquals("date", IdleSchedule.toggleHidden("weather,date", IdleWidgetKind.Weather))
-        assertEquals("", IdleSchedule.toggleHidden("weather", IdleWidgetKind.Weather))
+        val once = IdleSchedule.toggleHidden("bogus", IdleWidgetKind.NextAlarm)
+        assertEquals("alarm", once)
+        assertEquals("alarm,date", IdleSchedule.toggleHidden(once, IdleWidgetKind.Date))
+        assertEquals("date", IdleSchedule.toggleHidden("alarm,date", IdleWidgetKind.NextAlarm))
+        assertEquals("", IdleSchedule.toggleHidden("alarm", IdleWidgetKind.NextAlarm))
     }
 
     @Test fun normalizeHiddenKeepsKnownIds() {
-        assertEquals("weather,date", IdleSchedule.normalizeHidden(" weather,bogus,date,weather"))
+        assertEquals("alarm,date", IdleSchedule.normalizeHidden(" alarm,bogus,date,alarm"))
         assertEquals("", IdleSchedule.normalizeHidden(""))
+        // privacy fork: no internet, so weather and wind are not offered
+        assertEquals("date", IdleSchedule.normalizeHidden("weather,date,wind"))
     }
 
     @Test fun pinnedWidgetLeadsIfListed() {
         assertEquals(
-            listOf(IdleWidgetKind.Battery, IdleWidgetKind.Weather, IdleWidgetKind.Date, IdleWidgetKind.NetSpeed),
+            listOf(IdleWidgetKind.Battery, IdleWidgetKind.NextAlarm, IdleWidgetKind.Date, IdleWidgetKind.NetSpeed),
             IdleSchedule.ordered(all, "battery")
         )
-        assertEquals(all, IdleSchedule.ordered(all, "weather"))
         assertEquals(all, IdleSchedule.ordered(all, "alarm"))
+        assertEquals(all, IdleSchedule.ordered(all, "modes"))
         assertEquals(all, IdleSchedule.ordered(all, ""))
         assertEquals(all, IdleSchedule.ordered(all, "bogus"))
     }
@@ -118,21 +120,21 @@ class IdleScheduleTest {
     }
 
     @Test fun moveToFrontKeepsTheRest() {
-        assertEquals("battery,weather,date", IdleSchedule.moveToFront("weather,date,battery", IdleWidgetKind.Battery))
-        assertEquals("weather,date", IdleSchedule.moveToFront("weather,date", IdleWidgetKind.Battery))
+        assertEquals("battery,alarm,date", IdleSchedule.moveToFront("alarm,date,battery", IdleWidgetKind.Battery))
+        assertEquals("alarm,date", IdleSchedule.moveToFront("alarm,date", IdleWidgetKind.Battery))
     }
 
     @Test fun moveTakesThePlaceOfTheTarget() {
-        assertEquals("date,battery,weather", IdleSchedule.move("weather,date,battery", IdleWidgetKind.Weather, IdleWidgetKind.Battery))
-        assertEquals("battery,weather,date", IdleSchedule.move("weather,date,battery", IdleWidgetKind.Battery, IdleWidgetKind.Weather))
-        assertEquals("weather,date", IdleSchedule.move("weather,date", IdleWidgetKind.Weather, IdleWidgetKind.Weather))
-        assertEquals("weather,date", IdleSchedule.move("weather,date", IdleWidgetKind.Battery, IdleWidgetKind.Weather))
+        assertEquals("date,battery,alarm", IdleSchedule.move("alarm,date,battery", IdleWidgetKind.NextAlarm, IdleWidgetKind.Battery))
+        assertEquals("battery,alarm,date", IdleSchedule.move("alarm,date,battery", IdleWidgetKind.Battery, IdleWidgetKind.NextAlarm))
+        assertEquals("alarm,date", IdleSchedule.move("alarm,date", IdleWidgetKind.NextAlarm, IdleWidgetKind.NextAlarm))
+        assertEquals("alarm,date", IdleSchedule.move("alarm,date", IdleWidgetKind.Battery, IdleWidgetKind.NextAlarm))
     }
 
     @Test fun settingsBackupRoundTrips() {
         val s = SmartIslandSettings(
             idleScheduleWorkEnabled = true,
-            idleScheduleWorkHidden = "weather,date",
+            idleScheduleWorkHidden = "alarm,date",
             idleScheduleWorkStartHour = 8,
             idleScheduleWorkEndHour = 18,
             idleScheduleWorkWeekdaysOnly = false,

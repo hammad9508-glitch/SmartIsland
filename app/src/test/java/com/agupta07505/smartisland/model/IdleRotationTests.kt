@@ -398,8 +398,8 @@ class IdleSlotsTest {
 class IdleWidgetTest {
     @Test
     fun widgetOrderCodec() {
-        val parsedKinds = IdleWidgets.parse("weather, clock,bogus,weather,alarm")
-        assertEquals(listOf(IdleWidgetKind.Weather, IdleWidgetKind.Clock, IdleWidgetKind.NextAlarm), parsedKinds)
+        val parsedKinds = IdleWidgets.parse("battery, clock,bogus,battery,alarm")
+        assertEquals(listOf(IdleWidgetKind.Battery, IdleWidgetKind.Clock, IdleWidgetKind.NextAlarm), parsedKinds)
 
         val roundTripKinds = listOf(IdleWidgetKind.Date, IdleWidgetKind.Battery, IdleWidgetKind.NetSpeed)
         assertEquals(roundTripKinds, IdleWidgets.parse(IdleWidgets.serialize(roundTripKinds)))
@@ -409,13 +409,15 @@ class IdleWidgetTest {
     fun normalizeNeverReturnsAnEmptyList() {
         assertEquals(IdleWidgets.DEFAULT_IDS, IdleWidgets.normalize(""))
         assertEquals(IdleWidgets.DEFAULT_IDS, IdleWidgets.normalize("nope,also-nope"))
-        assertEquals("date,weather", IdleWidgets.normalize("date,weather,date"))
+        // privacy fork: no internet, so weather and wind are dropped
+        assertEquals(IdleWidgets.DEFAULT_IDS, IdleWidgets.normalize("weather,wind"))
+        assertEquals("date,battery", IdleWidgets.normalize("date,battery,date"))
     }
 
     @Test
     fun togglePreservesOrderAndKeepsAtLeastOneWidget() {
-        assertEquals("clock,weather", IdleWidgets.toggle("clock", IdleWidgetKind.Weather))
-        assertEquals("clock", IdleWidgets.toggle("clock,weather", IdleWidgetKind.Weather))
+        assertEquals("clock,battery", IdleWidgets.toggle("clock", IdleWidgetKind.Battery))
+        assertEquals("clock", IdleWidgets.toggle("clock,battery", IdleWidgetKind.Battery))
         assertEquals("clock", IdleWidgets.toggle("clock", IdleWidgetKind.Clock))
     }
 
@@ -469,13 +471,13 @@ class IdleWidgetTest {
     fun settingsKeepIdleChoicesInBackup() {
         val original = SmartIslandSettings.Default.copy(
             idleWidgetsEnabled = true,
-            idleWidgetIds = "weather,clock",
+            idleWidgetIds = "battery,clock",
             idleWidgetCycleSeconds = 10,
             idleWidgetTempUnit = IdleWidgets.UNIT_FAHRENHEIT
         )
         val restored = SmartIslandSettings.fromJson(original.toJson(appVersion = "7.0.0"))
         assertTrue(restored.idleWidgetsEnabled)
-        assertEquals("weather,clock", restored.idleWidgetIds)
+        assertEquals("battery,clock", restored.idleWidgetIds)
         assertEquals(10, restored.idleWidgetCycleSeconds)
         assertEquals(IdleWidgets.UNIT_FAHRENHEIT, restored.idleWidgetTempUnit)
     }
@@ -522,7 +524,7 @@ class IdleWidgetOffTest {
     @Test
     fun selectAllListsEveryWidgetOnce() {
         val parsed = IdleWidgets.parse(IdleWidgetOff.allIds())
-        assertEquals(IdleWidgetKind.values().toList(), parsed)
+        assertEquals(IdleWidgets.AVAILABLE, parsed)
         // the last widget cannot be switched off with the selector
         assertEquals("clock", IdleWidgets.toggle("clock", IdleWidgetKind.Clock))
     }

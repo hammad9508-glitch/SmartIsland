@@ -12,6 +12,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
+import com.agupta07505.smartisland.BuildConfig
 import com.agupta07505.smartisland.model.IslandMode
 import io.mockk.every
 import io.mockk.mockk
@@ -31,7 +32,7 @@ class AppNotificationFilterTest {
             "com.android.settings",
             "com.android.systemui",
             "android",
-            "com.agupta07505.smartisland"
+            BuildConfig.APPLICATION_ID
         )
         for (text in texts) {
             assertFalse(text, NotificationFilter.isAppEligibleForIsland(text, settingsMockPm))
@@ -446,12 +447,12 @@ class NotificationSuppressionReasonTest {
         val reason = NotificationFilter.suppressionReason(message("com.android.systemui"), pm())
         assertEquals("system-level-package-list", reason)
 
-        val demo = message("com.agupta07505.smartisland", tag = DemoNotification.TAG)
+        val demo = message(BuildConfig.APPLICATION_ID, tag = DemoNotification.TAG)
         assertNull(NotificationFilter.suppressionReason(demo, pm()))
 
-        val other = message("com.agupta07505.smartisland", tag = "other")
+        val other = message(BuildConfig.APPLICATION_ID, tag = "other")
         assertEquals("system-level-package-list", NotificationFilter.suppressionReason(other, pm()))
-        assertEquals("system-level-package-list", NotificationFilter.suppressionReason(message("com.agupta07505.smartisland"), pm()))
+        assertEquals("system-level-package-list", NotificationFilter.suppressionReason(message(BuildConfig.APPLICATION_ID), pm()))
 
         assertNull(NotificationFilter.suppressionReason(message("com.whatsapp"), pm()))
 
@@ -465,7 +466,7 @@ class NotificationSuppressionReasonTest {
             message("com.whatsapp") to emptySet<String>(),
             message("com.whatsapp") to setOf("com.whatsapp"),
             message("com.android.systemui") to emptySet(),
-            message("com.agupta07505.smartisland") to emptySet(),
+            message(BuildConfig.APPLICATION_ID) to emptySet(),
             message("org.telegram.messenger") to setOf("org.telegram.messenger")
         )
         for ((sbn, disabled) in cases) {

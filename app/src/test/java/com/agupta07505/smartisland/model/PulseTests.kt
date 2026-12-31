@@ -242,11 +242,11 @@ class PulseWidthTest {
         assertEquals(plain, zero)
 
         val asymmetricFit = PulseWidth.fitPerSide(120f, 30f, titleDp = 80f, valueDp = 20f, maxDp = 400f)
-        // left: 15 + 8 + 22 + 6 + 80 = 131 from the hole's centre, right stays at the settled 60
-        assertEquals(191f, asymmetricFit.widthDp, 0.001f)
+        // left: 15 + 8 + 22 + 6 + 80 = 131 from the hole's centre, the right side grows with it
+        assertEquals(262f, asymmetricFit.widthDp, 0.001f)
         assertEquals(80f, asymmetricFit.titleMaxDp, 0.001f)
-        assertEquals(-35.5f, asymmetricFit.centreShiftDp, 0.001f)
-        assertTrue(asymmetricFit.widthDp < PulseWidth.fit(120f, 30f, titleDp = 80f, valueDp = 20f, maxDp = 400f).widthDp)
+        assertEquals(0f, asymmetricFit.centreShiftDp, 0.001f)
+        assertEquals(longTitleFit.widthDp, asymmetricFit.widthDp, 0.001f)
 
         val perSide = PulseWidth.fitPerSide(120f, 30f, titleDp = 76f, valueDp = 100f, maxDp = 400f)
         val symmetric = PulseWidth.fit(120f, 30f, titleDp = 76f, valueDp = 100f, maxDp = 400f)
@@ -258,10 +258,10 @@ class PulseWidthTest {
     @Test
     fun emptySplitContent() {
         val shortMessageFit = PulseWidth.fitSplit(baseDp = 120f, cameraGapDp = 30f, messageDp = 20f, titleDp = 10f, maxDp = 300f)
-        // left: 15 + 8 + 22 + 6 + 20 + 6 = 77 (glyph, then the message); right: the settled 60
-        assertEquals(77f + 60f, shortMessageFit.widthDp, 0.001f)
-        assertEquals(60f - 15f - 18f, shortMessageFit.titleMaxDp, 0.001f)
-        assertEquals(-8.5f, shortMessageFit.centreShiftDp, 0.001f)
+        // left: 15 + 8 + 22 + 6 + 20 + 6 = 77 (glyph, then the message); the right grows with it
+        assertEquals(2f * 77f, shortMessageFit.widthDp, 0.001f)
+        assertEquals(77f - 15f - 18f, shortMessageFit.titleMaxDp, 0.001f)
+        assertEquals(0f, shortMessageFit.centreShiftDp, 0.001f)
 
         val iconOnlyFit = PulseWidth.fitSplit(40f, 30f, messageDp = 0f, titleDp = 0f, maxDp = 400f,
             mediaIconDp = PulseWidth.MEDIA_ICON_DP)
@@ -271,25 +271,25 @@ class PulseWidthTest {
 
     @Test
     fun splitTextBudget() {
-        // left: 15 + 8 + 22 + 6 + 100 + 6 = 157 from the hole's centre; right: 15 + 6 + 20 + 12 = 53, under the settled 60
+        // left: 15 + 8 + 22 + 6 + 100 + 6 = 157 from the hole's centre; right: 15 + 6 + 20 + 12 = 53, it grows with the left
         val longMessageFit = PulseWidth.fitSplit(120f, 30f, messageDp = 100f, titleDp = 20f, maxDp = 400f)
-        assertEquals(157f + 60f, longMessageFit.widthDp, 0.001f)
-        assertEquals(-48.5f, longMessageFit.centreShiftDp, 0.001f)
+        assertEquals(2f * 157f, longMessageFit.widthDp, 0.001f)
+        assertEquals(0f, longMessageFit.centreShiftDp, 0.001f)
 
         // right: 15 + 6 + 90 + 12 = 123, the title alone; the short message and the glyph need 77 on the left
         val longTitleFit = PulseWidth.fitSplit(120f, 30f, messageDp = 20f, titleDp = 90f, maxDp = 400f)
-        assertEquals(77f + 123f, longTitleFit.widthDp, 0.001f)
+        assertEquals(2f * 123f, longTitleFit.widthDp, 0.001f)
         assertEquals(90f, longTitleFit.titleMaxDp, 0.001f)
-        assertEquals(23f, longTitleFit.centreShiftDp, 0.001f)
+        assertEquals(0f, longTitleFit.centreShiftDp, 0.001f)
 
         assertEquals(18f, PulseWidth.splitRightFixedDp(true), 0.001f)
         assertEquals(0f, PulseWidth.splitRightFixedDp(false), 0.001f)
-        // the glyph's 22 dp and its gaps are on the left (15 + 8 + 22 + 6 = 51), the right keeps the settled pill's 20
+        // the glyph's 22 dp and its gaps are on the left (15 + 8 + 22 + 6 = 51), the right grows with it
         val glyphOnly = PulseWidth.fitSplit(40f, 30f, messageDp = 0f, titleDp = 0f, maxDp = 400f)
-        assertEquals(15f + 8f + 22f + 6f + 20f, glyphOnly.widthDp, 0.001f)
+        assertEquals(2f * (15f + 8f + 22f + 6f), glyphOnly.widthDp, 0.001f)
 
         val noTitleFit = PulseWidth.fitSplit(120f, 30f, messageDp = 100f, titleDp = 0f, maxDp = 400f)
-        assertEquals(157f + 60f, noTitleFit.widthDp, 0.001f)
+        assertEquals(2f * 157f, noTitleFit.widthDp, 0.001f)
 
         val remainingFit = PulseWidth.fitSplit(120f, 30f, messageDp = 20f, titleDp = 200f, maxDp = 300f)
         // reach 150 per side: the title gets 150 - 15 - 18
@@ -309,7 +309,7 @@ class PulseWidthTest {
         assertEquals(0f, emptyFit.centreShiftDp, 0.001f)
 
         val centredFit = PulseWidth.fitSplit(120f, 30f, messageDp = 100f, titleDp = 20f, maxDp = 200f, shiftDp = 10f)
-        assertEquals(110f + 53f, centredFit.widthDp, 0.001f)
+        assertEquals(200f, centredFit.widthDp, 0.001f)
 
         assertEquals(120f, PulseWidth.fitSplit(120f, 30f, 100f, 90f, maxDp = 80f).widthDp, 0.001f)
 
@@ -320,19 +320,18 @@ class PulseWidthTest {
 
     @Test
     fun splitPulseWidth() {
-        // the hole 10 dp right of the pill's centre: each side is sized from the hole, the centre moves from there
+        // the hole 10 dp right of the pill's centre: the pill grows evenly, 147 each side of its centre
         val fit = PulseWidth.fitSplit(120f, 30f, messageDp = 100f, titleDp = 20f, maxDp = 400f, shiftDp = 10f)
-        assertEquals(157f + 53f, fit.widthDp, 0.001f)
-        assertEquals(-42f, fit.centreShiftDp, 0.001f)
+        assertEquals(2f * 147f, fit.widthDp, 0.001f)
+        assertEquals(0f, fit.centreShiftDp, 0.001f)
 
         val ltr = PulseWidth.centredMaxWidth(360f, 180f, 0f, false)
         val rtl = PulseWidth.centredMaxWidth(360f, 180f, 0f, false, rtl = true)
         val inLtr = PulseWidth.fitSplit(112f, 40f, 1000f, 0f, ltr, 0f)
         val inRtl = PulseWidth.fitSplit(112f, 40f, 1000f, 0f, rtl, 0f)
-        // a long message fills the left room, the right keeps the settled pill's 56: 120 + 56 in LTR (the clock's side
-        // is on the left), 136 + 56 in RTL (the icons' side is, and its reserve is the shorter one)
-        assertEquals(176f, inLtr.widthDp, 0.001f)
-        assertEquals(192f, inRtl.widthDp, 0.001f)
+        // a long message fills the room of the tighter side (the icons, 180 - 116 = 64) on both sides
+        assertEquals(128f, inLtr.widthDp, 0.001f)
+        assertEquals(128f, inRtl.widthDp, 0.001f)
 
         assertEquals(
             PulseWidth.fitSplit(120f, 30f, 100f, 20f, 300f, 4f),
@@ -343,7 +342,7 @@ class PulseWidthTest {
         val icon = PulseWidth.fitSplit(120f, 30f, messageDp = 100f, titleDp = 20f, maxDp = 400f,
             mediaIconDp = PulseWidth.MEDIA_ICON_DP)
         assertEquals(18f, PulseWidth.MEDIA_ICON_DP, 0.001f)
-        assertEquals(plain.widthDp + 18f, icon.widthDp, 0.001f)
+        assertEquals(plain.widthDp + 2f * 18f, icon.widthDp, 0.001f)
 
         assertEquals(
             PulseWidth.fitSplit(120f, 30f, 100f, 20f, 400f),
@@ -427,32 +426,32 @@ class PulseWidthTest {
 
     @Test
     fun centredWidthBudget() {
-        // 360 wide, centred pill: left 180 - 60, right 360 - 180 - 44
+        // 360 wide, centred pill: left 180 - 100, right 360 - 180 - 116
         val ltrM = PulseWidth.centredMaxWidth(360f, 180f, 0f, false)
-        assertEquals(120f, ltrM.leftDp, 0.001f)
-        assertEquals(136f, ltrM.rightDp, 0.001f)
-        assertEquals(256f, ltrM.widthDp, 0.001f)
-        assertEquals(240f, ltrM.symmetricWidthDp, 0.001f)
+        assertEquals(80f, ltrM.leftDp, 0.001f)
+        assertEquals(64f, ltrM.rightDp, 0.001f)
+        assertEquals(144f, ltrM.widthDp, 0.001f)
+        assertEquals(128f, ltrM.symmetricWidthDp, 0.001f)
 
-        val near = PulseWidth.centredMaxWidth(360f, 100f, 0f, false)
+        val near = PulseWidth.centredMaxWidth(360f, 140f, 0f, false)
         assertEquals(40f, near.leftDp, 0.001f)
-        assertEquals(216f, near.rightDp, 0.001f)
-        val edge = PulseWidth.centredMaxWidth(360f, 60f, 0f, false)
+        assertEquals(104f, near.rightDp, 0.001f)
+        val edge = PulseWidth.centredMaxWidth(360f, 100f, 0f, false)
         assertEquals(0f, edge.leftDp, 0.001f)
         assertEquals(0f, PulseWidth.centredMaxWidth(360f, 30f, 0f, false).leftDp, 0.001f)
 
         assertEquals(PulseWidth.Reserves(100f, 116f), PulseWidth.edgeReserves(false))
         assertEquals(PulseWidth.Reserves(116f, 100f), PulseWidth.edgeReserves(true))
-        // the clock is on the right now: left 180 - 44, right 360 - 180 - 60
+        // the clock is on the right now: left 180 - 116, right 360 - 180 - 100
         val rtlM = PulseWidth.centredMaxWidth(360f, 180f, 0f, false, rtl = true)
-        assertEquals(136f, rtlM.leftDp, 0.001f)
-        assertEquals(120f, rtlM.rightDp, 0.001f)
-        assertEquals(256f, rtlM.widthDp, 0.001f)
-        assertEquals(240f, rtlM.symmetricWidthDp, 0.001f)
+        assertEquals(64f, rtlM.leftDp, 0.001f)
+        assertEquals(80f, rtlM.rightDp, 0.001f)
+        assertEquals(144f, rtlM.widthDp, 0.001f)
+        assertEquals(128f, rtlM.symmetricWidthDp, 0.001f)
 
         for (bubbleOnLeft in listOf(false, true)) {
-            val mirroredRtl = PulseWidth.centredMaxWidth(360f, 100f, 42f, bubbleOnLeft, rtl = true)
-            val ltr = PulseWidth.centredMaxWidth(360f, 260f, 42f, !bubbleOnLeft)
+            val mirroredRtl = PulseWidth.centredMaxWidth(360f, 160f, 42f, bubbleOnLeft, rtl = true)
+            val ltr = PulseWidth.centredMaxWidth(360f, 200f, 42f, !bubbleOnLeft)
             assertEquals(ltr.rightDp, mirroredRtl.leftDp, 0.001f)
             assertEquals(ltr.leftDp, mirroredRtl.rightDp, 0.001f)
         }
@@ -470,43 +469,43 @@ class PulseWidthTest {
 
     @Test
     fun centredRoomTakesBubbleSpan() {
-        // bubble 34 + 8: on the right the right room is 136 - 42 = 94, the left stays at 120
+        // bubble 34 + 8: on the right the right room is 64 - 42 = 22, the left stays at 80
         val right = PulseWidth.centredMaxWidth(360f, 180f, 42f, false)
-        assertEquals(120f, right.leftDp, 0.001f)
-        assertEquals(94f, right.rightDp, 0.001f)
-        // on the left the left room is 120 - 42 = 78, the right stays at 136
+        assertEquals(80f, right.leftDp, 0.001f)
+        assertEquals(22f, right.rightDp, 0.001f)
+        // on the left the left room is 80 - 42 = 38, the right stays at 64
         val left = PulseWidth.centredMaxWidth(360f, 180f, 42f, true)
-        assertEquals(78f, left.leftDp, 0.001f)
-        assertEquals(136f, left.rightDp, 0.001f)
+        assertEquals(38f, left.leftDp, 0.001f)
+        assertEquals(64f, left.rightDp, 0.001f)
         // a bubble that takes more than the left room has leaves none, never a negative one
         assertEquals(0f, PulseWidth.centredMaxWidth(360f, 100f, 42f, true).leftDp, 0.001f)
     }
 
     @Test
-    fun iconReserveShorterThanClock() {
-        assertTrue(PulseWidth.EDGE_RESERVE_RIGHT_DP > PulseWidth.EDGE_RESERVE_LEFT_DP)
-        // side cameras and the edge pill keep the full reserve
-        assertTrue(PulseWidth.EDGE_RESERVE_RIGHT_DP < PulseWidth.EDGE_RESERVE_DP)
+    fun centredReservesClearTheClockAndTheIcons() {
+        // privacy fork: "Sun 2:10 AM" is about 90 dp, the status icons start about 112 dp from the end
+        assertTrue(PulseWidth.EDGE_RESERVE_LEFT_DP >= 90f)
+        assertTrue(PulseWidth.EDGE_RESERVE_RIGHT_DP >= 112f)
     }
 
     @Test
     fun asymmetricTextBudget() {
         val max = PulseWidth.centredMaxWidth(360f, 180f, 0f, false)
-        // a value that asks for more than the room: the right edge stops at the battery's clearance, 44 dp from the end
+        // a value that asks for more than the room: the right edge stops at the status icons' clearance, 116 dp from the end
         val long = PulseWidth.fitPerSide(112f, 40f, titleDp = 20f, valueDp = 1000f, max = max)
-        assertEquals(360f - 44f, 180f + long.centreShiftDp + long.widthDp / 2f, 0.01f)
+        assertEquals(360f - 116f, 180f + long.centreShiftDp + long.widthDp / 2f, 0.01f)
         // With no title, a short value leaves the pill at its settled reach.
         val short = PulseWidth.fitPerSide(112f, 40f, titleDp = 0f, valueDp = 10f, max = max)
         assertEquals(112f, short.widthDp, 0.001f)
-        // A title still asks for its own room; the short value adds no further width.
+        // A title asks for 20 + 36 + 20 = 76 on its side, both sides stop at the 64 the icons leave.
         val titledShort = PulseWidth.fitPerSide(112f, 40f, titleDp = 20f, valueDp = 10f, max = max)
-        assertEquals(132f, titledShort.widthDp, 0.001f)
+        assertEquals(128f, titledShort.widthDp, 0.001f)
 
         val fit = PulseWidth.fitPerSide(120f, 30f, titleDp = 5f, valueDp = 100f, maxDp = 400f)
-        // right: 15 + 100 + 12 = 127, left stays at the settled 60
-        assertEquals(187f, fit.widthDp, 0.001f)
-        assertEquals(33.5f, fit.centreShiftDp, 0.001f)
-        assertEquals(9f, fit.titleMaxDp, 0.001f)
+        // right: 15 + 100 + 12 = 127, the left grows with it
+        assertEquals(254f, fit.widthDp, 0.001f)
+        assertEquals(0f, fit.centreShiftDp, 0.001f)
+        assertEquals(127f - 51f, fit.titleMaxDp, 0.001f)
 
         assertEquals(14f, PulseWidth.valueSideDp(14f, 0f, leadGapDp = 6f), 0.001f)
         val noArtistPlain = PulseWidth.fitPerSide(120f, 30f, titleDp = 80f, valueDp = 14f, maxDp = 400f)
@@ -517,8 +516,8 @@ class PulseWidthTest {
         assertEquals(126f, PulseWidth.valueSideDp(14f, 100f, leadGapDp = 6f), 0.001f)
         val artistPlain = PulseWidth.fitPerSide(120f, 30f, titleDp = 5f, valueDp = 14f, maxDp = 400f)
         val song = PulseWidth.fitPerSide(120f, 30f, 5f, PulseWidth.valueSideDp(14f, 100f, 6f), 400f)
-        assertEquals(60f + 15f + 126f + 12f, song.widthDp, 0.001f)
-        assertEquals(artistPlain.titleMaxDp, song.titleMaxDp, 0.001f)
+        assertEquals(2f * (15f + 126f + 12f), song.widthDp, 0.001f)
+        assertTrue(song.titleMaxDp >= artistPlain.titleMaxDp)
     }
 
     @Test
@@ -539,34 +538,34 @@ class PulseWidthTest {
 
     @Test
     fun splitLeftReachesFurtherThanTheRight() {
-        // left may reach 150 from the settled centre, right 70: a long message takes the left cap, the right keeps 60
+        // left may reach 150 from the settled centre, right 70: the tighter side caps both
         val fit = PulseWidth.fitSplit(120f, 30f, 300f, 20f, PulseWidth.MaxWidth(150f, 70f))
-        assertEquals(150f + 60f, fit.widthDp, 0.001f)
-        assertEquals(-45f, fit.centreShiftDp, 0.001f)
+        assertEquals(2f * 70f, fit.widthDp, 0.001f)
+        assertEquals(0f, fit.centreShiftDp, 0.001f)
     }
 
     @Test
     fun splitRightStopsAtItsOwnCap() {
-        // right want: 15 + 6 + 12 + 200 = 233, capped at 100
+        // right want: 15 + 6 + 12 + 200 = 233, capped at 100, the left grows with it
         val fit = PulseWidth.fitSplit(120f, 30f, 20f, 200f, PulseWidth.MaxWidth(150f, 100f))
-        assertEquals(77f + 100f, fit.widthDp, 0.001f)
+        assertEquals(2f * 100f, fit.widthDp, 0.001f)
         assertEquals(100f - 15f - 18f, fit.titleMaxDp, 0.001f)
     }
 
     @Test
     fun splitCapsFollowAHoleOffTheMiddle() {
-        // the hole 10 right of the pill's centre: the left may reach 150 + 10 from the hole, the right 100 - 10
+        // the hole 10 right of the pill's centre: the tighter side (100) caps both
         val fit = PulseWidth.fitSplit(120f, 30f, 300f, 300f, PulseWidth.MaxWidth(150f, 100f), shiftDp = 10f)
-        assertEquals(160f + 90f, fit.widthDp, 0.001f)
-        assertEquals(10f + (90f - 160f) / 2f, fit.centreShiftDp, 0.001f)
+        assertEquals(2f * 100f, fit.widthDp, 0.001f)
+        assertEquals(0f, fit.centreShiftDp, 0.001f)
     }
 
     @Test
     fun leftReachesFurtherThanRight() {
-        // title and glyph on the left: 15 + 8 + 22 + 6 + 300 = 351, capped at 150; value right: 15 + 20 + 12 = 47 -> 60
+        // title and glyph on the left: 15 + 8 + 22 + 6 + 300 = 351; the tighter side caps both at 70
         val fit = PulseWidth.fitPerSide(120f, 30f, 300f, 20f, PulseWidth.MaxWidth(150f, 70f))
-        assertEquals(150f + 60f, fit.widthDp, 0.001f)
-        assertEquals(-45f, fit.centreShiftDp, 0.001f)
+        assertEquals(2f * 70f, fit.widthDp, 0.001f)
+        assertEquals(0f, fit.centreShiftDp, 0.001f)
     }
 
 
@@ -621,29 +620,29 @@ class PulseWidthTest {
         assertEquals(0f, shortContentFit.centreShiftDp, 0.001f)
 
         val offsetFit = PulseWidth.fitPerSide(120f, 30f, titleDp = 80f, valueDp = 20f, maxDp = 400f, shiftDp = 10f)
-        // the settled pill reaches 70 left and 50 right of the hole's centre, the title asks 131 on the left
-        assertEquals(181f, offsetFit.widthDp, 0.001f)
-        assertEquals(-30.5f, offsetFit.centreShiftDp, 0.001f)
+        // the title asks 131 left of the hole, 121 from the pill's centre, and the right side grows with it
+        assertEquals(242f, offsetFit.widthDp, 0.001f)
+        assertEquals(0f, offsetFit.centreShiftDp, 0.001f)
 
         val centredFit = PulseWidth.fitPerSide(120f, 30f, titleDp = 300f, valueDp = 20f, maxDp = 250f)
-        // the left edge stops at 125 from the settled centre, the right keeps the settled 60
-        assertEquals(185f, centredFit.widthDp, 0.001f)
+        // both edges stop at 125 from the settled centre
+        assertEquals(250f, centredFit.widthDp, 0.001f)
         assertEquals(74f, centredFit.titleMaxDp, 0.001f)
-        assertEquals(-32.5f, centredFit.centreShiftDp, 0.001f)
+        assertEquals(0f, centredFit.centreShiftDp, 0.001f)
 
         assertEquals(120f, PulseWidth.fitPerSide(120f, 30f, 100f, 90f, maxDp = 80f).widthDp, 0.001f)
 
         val noTitleFit = PulseWidth.fitPerSide(40f, 30f, titleDp = 0f, valueDp = 0f, maxDp = 400f)
-        // 15 + 8 + 22 = 45 on the left, 15 + 12 = 27 on the right, both above the settled 20
-        assertEquals(72f, noTitleFit.widthDp, 0.001f)
+        // 15 + 8 + 22 = 45 on the left, 15 + 12 = 27 on the right: both sides take the 45
+        assertEquals(90f, noTitleFit.widthDp, 0.001f)
     }
 
     @Test
     fun aLongArtistStopsAtTheRoomOfTheValueSide() {
         val fit = PulseWidth.fitPerSide(120f, 30f, titleDp = 5f, valueDp = PulseWidth.valueSideDp(14f, 300f, 6f),
             max = PulseWidth.MaxWidth(150f, 70f))
-        assertEquals(60f + 70f, fit.widthDp, 0.001f)
-        assertEquals(9f, fit.titleMaxDp, 0.001f)
+        assertEquals(2f * 70f, fit.widthDp, 0.001f)
+        assertEquals(70f - 51f, fit.titleMaxDp, 0.001f)
     }
 
     @Test

@@ -231,7 +231,9 @@ class HoldGestureTest {
         val toggle = hold()
         assertTrue(toggle.buzz)
         assertFalse(toggle.armAppsShortcut)
-        assertEquals(SwipeAction.TogglePill, toggle.runAction)
+        // privacy fork: a hold never hides the island, other actions still run
+        assertNull(toggle.runAction)
+        assertEquals(SwipeAction.DismissAll, hold(action = SwipeAction.DismissAll).runAction)
 
         val noAction = hold(action = SwipeAction.None)
         assertTrue(noAction.buzz)
@@ -450,11 +452,11 @@ class PortraitPillTapTest {
     }
 
     @Test
-    fun theCentreIsAnIdleControlInPortraitWithCards() {
-        assertTrue(portraitCenterTapIsIdleControl(isLandscape = false, notchMode = false, hasCards = true))
-        assertFalse(portraitCenterTapIsIdleControl(isLandscape = true, notchMode = false, hasCards = true))
-        assertTrue(portraitCenterTapIsIdleControl(isLandscape = false, notchMode = true, hasCards = true))
-        assertFalse(portraitCenterTapIsIdleControl(isLandscape = false, notchMode = false, hasCards = false))
+    fun theCentreIsNeverAnIdleControl() {
+        // privacy fork: a tap over the camera acts like a tap anywhere else on the pill, it never puts the cards away
+        for (landscape in listOf(false, true)) for (notch in listOf(false, true)) for (cards in listOf(false, true)) {
+            assertFalse(portraitCenterTapIsIdleControl(isLandscape = landscape, notchMode = notch, hasCards = cards))
+        }
     }
 
     @Test

@@ -75,8 +75,8 @@ class LongPressContractTest {
     @Test
     fun longPressByTouchZone() {
         // off the glyph (cutout, centre band) the hold runs the action as before
-        val off = HoldGesture.atThreshold(true, false, false, opensApps = false, action = SwipeAction.TogglePill)
-        assertEquals(SwipeAction.TogglePill, off.runAction)
+        val off = HoldGesture.atThreshold(true, false, false, opensApps = false, action = SwipeAction.DismissAll)
+        assertEquals(SwipeAction.DismissAll, off.runAction)
         assertFalse(off.glow)
         // on the glyph: no action, a glow, the swipe stays open
         for (opensApps in listOf(false, true)) {

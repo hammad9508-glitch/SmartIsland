@@ -59,6 +59,11 @@ class FaceUnlockCoordinatorTest {
     private fun faceOnly(logAvailable: Boolean = true) =
         c.configure(enabled = true, mode = FaceUnlockMode.FaceOnly, logAvailable = logAvailable)
 
+    /** No log access and no fingerprint animation: the face scan still starts on wake. */
+    private fun faceOnlyNoLogNoFingerprint() = c.configure(
+        enabled = true, mode = FaceUnlockMode.FaceOnly, logAvailable = false, fingerprintEnabled = false
+    )
+
     private fun faceOnlyWithScreenOff() {
         faceOnly()
         c.onScreenOff()
@@ -168,7 +173,7 @@ class FaceUnlockCoordinatorTest {
 
     @Test
     fun scanTimeoutOrigin() {
-        faceOnly(logAvailable = false)
+        faceOnlyNoLogNoFingerprint()
         c.onScreenOff()
         c.syncState(screenOn = true, locked = true)
         c.onLog(FaceUnlockLogEvent.Start, 1000)
@@ -297,10 +302,30 @@ class FaceUnlockCoordinatorTest {
 
     @Test
     fun noLogAccessFallsToAnyUnlock() {
-        faceOnly(logAvailable = false)
+        faceOnlyNoLogNoFingerprint()
         c.onScreenOn(locked = true, now = 0)
         c.onUserPresent(900)
         assertEquals(1, out.accepts)
+    }
+
+    @Test
+    fun withoutLogsAQuickUnlockPlaysTheFingerprint() {
+        // privacy fork: nothing on wake, the fingerprint animation once the phone is unlocked
+        faceOnly(logAvailable = false)
+        c.onScreenOn(locked = true, now = 0)
+        assertEquals(0, out.starts)
+        assertEquals(0, out.directFingerprints)
+        c.onUserPresent(7600)
+        assertEquals(0, out.starts)
+        assertEquals(1, out.directFingerprints)
+    }
+
+    @Test
+    fun withoutLogsASlowUnlockPlaysNothing() {
+        faceOnly(logAvailable = false)
+        c.onScreenOn(locked = true, now = 0)
+        c.onUserPresent(FaceUnlockCoordinator.QUICK_UNLOCK_MS + 1)
+        assertEquals(0, out.directFingerprints)
     }
 
     @Test
