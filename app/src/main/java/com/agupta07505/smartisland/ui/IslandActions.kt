@@ -17,8 +17,13 @@ import com.agupta07505.smartisland.model.CardDepth
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.expanded.MediaExpansion
 
-/** What the island draws from and what gestures look at: plain values, no callbacks. */
-internal class IslandViewState(
+/**
+ * What the island draws from and what gestures look at: plain values, no callbacks.
+ * A data class: [rememberIslandWiring] stores a new one every time the island composes, and only a real change may
+ * count as a write. With identity equality a composable that reads `wiring.view` while composing was invalidated by
+ * that write and the island recomposed every frame, forever (the Recents stutter).
+ */
+internal data class IslandViewState(
     val settings: SmartIslandSettings,
     val notifications: List<IslandNotification>,
     val selectedIndex: Int,
@@ -94,7 +99,9 @@ internal class IslandActions(
 /**
  * The one handle gesture code holds on to. Both halves sit behind a [State], so a long-lived lambda (swipe, drag,
  * hold) that reads `wiring.actions.card.back()` at call time gets the latest composition's code, never the one it
- * was created in. Do not copy `wiring.actions.card.back` into a local val that outlives a gesture
+ * was created in. Do not copy `wiring.actions.card.back` into a local val that outlives a gesture.
+ * Read `wiring.actions` only inside callbacks, never while composing: the actions are new lambdas each time the island
+ * composes, so a read during composition invalidates the reader on every run (pass the composable's own parameter)
  */
 internal class IslandWiring(
     private val actionsState: State<IslandActions>,

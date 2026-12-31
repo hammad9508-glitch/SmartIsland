@@ -674,7 +674,9 @@ fun IslandOverlayView(
                 bandActive = portraitCenterTapIsIdleControl(isLandscape, settings.enableNotchMode,
                     notifications.isNotEmpty()) && !pickerSideBySide,
                 isLandscape = isLandscape,
-                onHold = wiring.actions.pulse.touch,
+                // the parameter itself, not wiring.actions: a read of the wiring here subscribes this composition to
+                // a state it rewrites (with new lambdas) every time it runs, and the island recomposed every frame
+                onHold = onPulseTouch,
                 onBandTap = {
                     ui.touch()
                     routeIslandTap(ui, wiring, scope, TapZone.CameraBand)
